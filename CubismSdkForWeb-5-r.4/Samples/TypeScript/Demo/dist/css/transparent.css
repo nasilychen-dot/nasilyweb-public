@@ -1,0 +1,10 @@
+/* 强制覆盖任何内联样式和默认样式 */
+canvas#canvas {
+    background-color: transparent !important;
+    background: none !important;
+}
+
+/* 覆盖所有可能的canvas样式 */
+canvas {
+    background: transparent !important;
+}

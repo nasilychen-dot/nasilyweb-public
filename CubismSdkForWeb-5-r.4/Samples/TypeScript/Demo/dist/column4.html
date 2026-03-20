@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>栏目四 — Neuro-Sama</title>
+    <script src="./Core/live2dcubismcore.js"></script>
+  <script type="module" crossorigin src="/assets/main-BtNANJn_.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/main-B9OE2sg2.css">
+</head>
+<body class="single-page">
+    <div id="floating-container"></div>
+    <div class="cursor-follower" aria-hidden="true"></div>
+
+    <div class="container">
+        <div class="header">
+            <h1 class="main-title">🎮 互动小游戏</h1>
+        </div>
+
+        <nav class="nav">
+            <ul class="nav-list">
+                <li><a href="index.html">首页</a></li>
+                <li><a href="column1.html">💖 关于 Neuro-Sama</a></li>
+                <li><a href="column2.html">🌈 今日心情</a></li>
+                <li><a href="column3.html">🛠 常用软件</a></li>
+                <li><a href="column4.html">🎮 互动小游戏</a></li>
+                <li><a href="guestbook.html">💬 访客留言</a></li>
+            </ul>
+        </nav>
+
+        <div class="content">
+            <!-- 互动小游戏（从首页迁移） -->
+            <section id="fun" class="card interactive-card">
+                <div class="card-content">
+                    <p>来和我玩一些小游戏吧！点击按钮会有惊喜哦～</p>
+                    <div style="margin:10px 0;">
+                        <h3 style="color:#6bcaff;margin-bottom:8px;">🦆 鸭子还是青蛙？</h3>
+                        <p id="duck-frog-question">今天你觉得我更像鸭子还是青蛙呢？</p>
+                        <div style="display:flex; gap:8px; margin:8px 0;">
+                            <button class="fun-btn" id="choose-duck">🦆 鸭子！</button>
+                            <button class="fun-btn" id="choose-frog">🐸 青蛙！</button>
+                            <button class="fun-btn" id="choose-both">🤔 都是！</button>
+                        </div>
+                        <p id="duck-frog-result" style="font-weight:bold;color:#ff6bc9; min-height:1.2em;"></p>
+                    </div>
+
+                    <div style="margin:10px 0;">
+                        <h3 style="color:#6bcaff;margin-bottom:8px;">🎵 点歌台</h3>
+                        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                            <button class="fun-btn song-btn" data-song="never-gonna">Never Gonna Give You Up</button>
+                            <button class="fun-btn song-btn" data-song="bad-apple">Bad Apple!!</button>
+                            <button class="fun-btn song-btn" data-song="senbon">千本桜</button>
+                            <button class="fun-btn song-btn" data-song="yoru">夜に駆ける</button>
+                            <button class="fun-btn song-btn" data-song="random">随机歌曲</button>
+                        </div>
+                        <div id="song-response" class="message-bubble" style="display:none;margin-top:8px;"></div>
+                    </div>
+
+                    <div style="margin:10px 0;">
+                        <h3 style="color:#6bcaff;margin-bottom:8px;">🌟 今日幸运数字</h3>
+                        <button class="fun-btn" id="lucky-number">获取幸运数字 🍀</button>
+                        <div id="lucky-result" style="margin-top:8px;padding:10px;background:rgba(255,182,230,0.12);border-radius:10px;display:none;"></div>
+                    </div>
+
+                    <div style="margin-top:12px;">
+                        <h3 style="color:#ff6bc9;margin-bottom:8px;">💝 粉丝留言</h3>
+                        <div id="fan-quotes" style="background:#f9f0ff;padding:10px;border-radius:8px;">
+                            <p id="fan-quote">"Neuro的笑容最有感染力了！"</p>
+                            <button class="fun-btn" id="change-quote" style="margin-top:8px;">换一句粉丝留言</button>
+                        </div>
+                    </div>
+
+                    <div style="margin-top:12px;text-align:center;">
+                        <h3 style="color:#6bcaff;margin-bottom:8px;">🔢 猜数字小游戏</h3>
+                        <div style="display:flex;gap:8px;justify-content:center;align-items:center;">
+                            <input id="guess-input" type="number" placeholder="1-100" style="padding:8px;border-radius:8px;border:1px solid #eee;width:100px;text-align:center" />
+                            <button class="fun-btn" id="guess-btn">猜</button>
+                        </div>
+                        <p id="guess-result" style="margin-top:8px;font-weight:700;color:#ff6bc9"></p>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <footer class="footer"><p>made by nasily</p></footer>
+    </div>
+
+    <div class="vt-avatar" id="vt-avatar"><img src="/assets/2-CCXytzAw.jpg" alt="nasily" id="avatar-img"><div class="vt-avatar-name">nasily</div></div>
+    <img src="/assets/1-DjvXkpIj.jpg" alt="decor" class="vt-decor" id="vt-decor">
+
+    <div id="live2d-container"><canvas id="canvas"></canvas></div>
+
+    <script src="./js/common.js"></script>
+</body>
+</html>
