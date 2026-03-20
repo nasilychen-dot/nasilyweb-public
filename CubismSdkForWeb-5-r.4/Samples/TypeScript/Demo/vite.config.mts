@@ -5,6 +5,12 @@ export default defineConfig((env: ConfigEnv): UserConfig => {
   let common: UserConfig = {
     server: {
       port: 5000,
+      proxy: {
+        '/api': {
+          target: 'http://127.0.0.1:3000',
+          changeOrigin: true,
+        }
+      }
     },
     root: './',
     base: '/',
@@ -20,6 +26,16 @@ export default defineConfig((env: ConfigEnv): UserConfig => {
       assetsDir: 'assets',
       outDir: './dist',
       sourcemap: env.mode == 'development' ? true : false,
+      rollupOptions: {
+        input: {
+          index: path.resolve(__dirname, 'index.html'),
+          column1: path.resolve(__dirname, 'column1.html'),
+          column2: path.resolve(__dirname, 'column2.html'),
+          column3: path.resolve(__dirname, 'column3.html'),
+          column4: path.resolve(__dirname, 'column4.html'),
+          guestbook: path.resolve(__dirname, 'guestbook.html'),
+        },
+      },
     },
   };
   return common;

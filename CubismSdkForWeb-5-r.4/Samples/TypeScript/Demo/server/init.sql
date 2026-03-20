@@ -1,0 +1,15 @@
+CREATE DATABASE IF NOT EXISTS neuro_site DEFAULT CHARACTER SET utf8mb4;
+USE neuro_site;
+
+CREATE TABLE IF NOT EXISTS guestbook_comments (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  user_id VARCHAR(64) NOT NULL,
+  name VARCHAR(100) NOT NULL,
+  text TEXT NOT NULL,
+  likes INT UNSIGNED NOT NULL DEFAULT 0,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  INDEX idx_created_at (created_at),
+  INDEX idx_user_id (user_id),
+  FULLTEXT INDEX idx_name_text (name, text)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
