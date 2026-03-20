@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>访客留言 — Neuro-Sama</title>
+    <link rel="stylesheet" href="./css/transparent.css">
+    <link rel="stylesheet" href="./css/theme.css">
+    <script src="./Core/live2dcubismcore.js"></script>
+</head>
+<body class="single-page">
+    <div id="floating-container"></div>
+    <div class="cursor-follower" aria-hidden="true"></div>
+
+    <div class="container">
+        <div class="header">
+            <h1 class="main-title">💌 访客留言区</h1>
+            <p class="subtitle">欢迎来访，留下你的心情吧！</p>
+        </div>
+
+        <nav class="nav">
+            <ul class="nav-list">
+                <li><a href="index.html">首页</a></li>
+                <li><a href="column1.html">💖 关于 Neuro-Sama</a></li>
+                <li><a href="column2.html">🌈 今日心情</a></li>
+                <li><a href="column3.html">🛠 常用软件</a></li>
+                <li><a href="column4.html">🎮 互动小游戏</a></li>
+                <li><a href="guestbook.html">💬 访客留言</a></li>
+            </ul>
+        </nav>
+
+        <div class="content" style="display:flex; flex-direction:column; gap: 18px; margin-top: 10px; height: auto;">
+            <section class="card" style="width:100%; max-width: 960px; margin: 0 auto;">
+                <div class="card-title">留下你的留言</div>
+                <div class="card-content" style="position:relative; display:flex; flex-direction:column; gap: 12px; padding-bottom: 60px;">
+                    <input type="text" id="visitor-name" placeholder="昵称（可选）" style="padding:10px;border-radius:10px;border:1px solid rgba(200,150,200,0.6);outline:none; width:100%;" />
+                    <textarea id="visitor-text" placeholder="请输入留言内容..." rows="4" style="resize:vertical; padding:10px;border-radius:10px;border:1px solid rgba(200,150,200,0.6); outline:none; width:100%;"></textarea>
+                    <div style="display:flex; align-items:center; justify-content:space-between; color:#8a4baf; opacity:0.8;">
+                        <span>仅限删除自己的留言，无法改动他人留言</span>
+                    </div>
+                    <button class="fun-btn" id="submit-comment" style="position:absolute; right:16px; bottom:16px;">发布留言</button>
+                </div>
+            </section>
+
+            <section class="card" style="width:100%; max-width: 960px; margin: 0 auto;">
+                <div class="card-title">查找并点赞他人留言</div>
+                <div class="card-content" style="display:flex; flex-direction:column; gap:10px;">
+                    <div style="display:flex; gap: 10px; flex-wrap:wrap;">
+                        <input type="text" id="search-keyword" placeholder="搜索昵称或内容..." style="flex:1; padding:10px;border-radius:10px;border:1px solid rgba(200,150,200,0.6);outline:none;" />
+                        <button class="fun-btn" id="search-button">查询留言</button>
+                        <button class="fun-btn" id="reset-button" style="background: linear-gradient(135deg, var(--pink), var(--purple));">显示全部</button>
+                    </div>
+                    <div id="search-results" style="display:flex; flex-direction:column; gap:12px; max-height:70vh; overflow:auto;"></div>
+                </div>
+            </section>
+        </div>
+
+        <footer class="footer">made by nasily</footer>
+    </div>
+
+    <div class="vt-avatar" id="vt-avatar"><img src="./public/2.jpg" alt="nasily" id="avatar-img"><div class="vt-avatar-name">nasily</div></div>
+    <img src="./public/1.jpg" alt="decor" class="vt-decor" id="vt-decor">
+
+    <div id="live2d-container"><canvas id="canvas"></canvas></div>
+
+    <script type="module" src="./src/main.ts"></script>
+    <script src="./js/common.js"></script>
+    <script>
+        (function () {
+            const USER_KEY = 'guestbook-user-id';
+            const STORAGE_KEY = 'guestbook-comments';
+
+            function getVisitorId() {
+                let id = localStorage.getItem(USER_KEY);
+                if (!id) {
+                    id = 'user_' + Math.random().toString(36).slice(2, 10);
+                    localStorage.setItem(USER_KEY, id);
+                }
+                return id;
+            }
+
+            const currentUserId = getVisitorId();
+
+            function getComments() {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return [];
+                try {
+                    return JSON.parse(raw) || [];
+                } catch {
+                    return [];
+                }
+            }
+
+            function saveComments(comments) {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(comments));
+            }
+
+            async function fetchCommentsFromDB() {
+                // TODO: 这里可以改成 API 请求，比如 fetch('/api/comments')
+                return getComments();
+            }
+
+            async function postCommentToDB(comment) {
+                // TODO: 这里可以加入数据库 POST 代码：/api/comments/create
+                return comment;
+            }
+
+            async function deleteCommentFromDB(id) {
+                // TODO: 这里可以加入数据库 DELETE 代码：/api/comments/delete/:id
+                return true;
+            }
+
+            async function updateLikeToDB(id, likes) {
+                // TODO: /api/comments/like 更新点赞数据
+                return true;
+            }
+
+            function renderCommentList(list, container) {
+                if (!container) return;
+                container.innerHTML = '';
+                if (!list.length) {
+                    return;
+                }
+
+                list.forEach(item => {
+                    const card = document.createElement('div');
+                    card.style.border = '1px solid rgba(215,150,230,0.5)';
+                    card.style.borderRadius = '12px';
+                    card.style.padding = '12px';
+                    card.style.background = 'rgba(255,255,255,0.92)';
+                    card.style.boxShadow = '0 4px 10px rgba(170,120,210,0.12)';
+
+                    const title = document.createElement('div');
+                    title.style.display = 'flex';
+                    title.style.justifyContent = 'space-between';
+                    title.style.alignItems = 'center';
+                    title.style.marginBottom = '8px';
+
+                    const nick = document.createElement('strong');
+                    nick.textContent = item.name;
+                    title.appendChild(nick);
+
+                    const time = document.createElement('span');
+                    time.style.fontSize = '12px';
+                    time.style.opacity = '0.8';
+                    time.textContent = new Date(item.createdAt).toLocaleString();
+                    title.appendChild(time);
+
+                    const body = document.createElement('div');
+                    body.style.marginBottom = '8px';
+                    body.textContent = item.text;
+
+                    const footer = document.createElement('div');
+                    footer.style.display = 'flex';
+                    footer.style.justifyContent = 'space-between';
+                    footer.style.alignItems = 'center';
+
+                    const likeBox = document.createElement('span');
+                    likeBox.style.display = 'flex';
+                    likeBox.style.alignItems = 'center';
+                    likeBox.style.gap = '6px';
+                    const likeBtn = document.createElement('button');
+                    likeBtn.textContent = `👍 ${item.likes}`;
+                    likeBtn.style.cursor = 'pointer';
+                    likeBtn.style.border = '1px solid #f3a5dd';
+                    likeBtn.style.borderRadius = '16px';
+                    likeBtn.style.padding = '4px 10px';
+                    likeBtn.style.background = 'white';
+                    likeBtn.style.color = '#b42f92';
+                    likeBtn.onclick = async () => {
+                        item.likes += 1;
+                        await updateLikeToDB(item.id, item.likes);
+                        saveComments(commentsData);
+                        renderCommentList(filteredData, document.getElementById('search-results'));
+                    };
+                    likeBox.appendChild(likeBtn);
+                    footer.appendChild(likeBox);
+
+                    if (item.userId === currentUserId) {
+                        const delBtn = document.createElement('button');
+                        delBtn.textContent = '删除';
+                        delBtn.className = 'fun-btn';
+                        delBtn.style.background = 'linear-gradient(135deg, #ffa9b7, #ff6bc9)';
+                        delBtn.style.padding = '4px 10px';
+                        delBtn.style.fontSize = '0.8em';
+                        delBtn.onclick = async () => {
+                            if (!confirm('确定删除本条留言？')) return;
+                            await deleteCommentFromDB(item.id);
+                            commentsData = commentsData.filter(c => c.id !== item.id);
+                            saveComments(commentsData);
+                            filteredData = commentsData;
+                            renderCommentList(filteredData, document.getElementById('search-results'));
+                        };
+                        footer.appendChild(delBtn);
+                    }
+
+                    card.appendChild(title);
+                    card.appendChild(body);
+                    card.appendChild(footer);
+                    container.appendChild(card);
+                });
+            }
+
+            let commentsData = [];
+            let filteredData = [];
+
+            async function init() {
+                commentsData = await fetchCommentsFromDB() || [];
+                filteredData = commentsData;
+                renderCommentList(filteredData, document.getElementById('search-results'));
+            }
+
+            document.getElementById('submit-comment').addEventListener('click', async () => {
+                const nameInput = document.getElementById('visitor-name');
+                const textInput = document.getElementById('visitor-text');
+                const name = (nameInput.value || '匿名访客').trim();
+                const text = (textInput.value || '').trim();
+                if (!text) {
+                    alert('留言内容不能为空');
+                    return;
+                }
+
+                const newComment = {
+                    id: 'c_' + Date.now() + '_' + Math.random().toString(36).slice(2,8),
+                    userId: currentUserId,
+                    name,
+                    text,
+                    createdAt: Date.now(),
+                    likes: 0
+                };
+
+                await postCommentToDB(newComment);
+                commentsData.unshift(newComment);
+                saveComments(commentsData);
+                filteredData = commentsData;
+
+                renderCommentList(filteredData, document.getElementById('search-results'));
+
+                textInput.value = '';
+                nameInput.value = '';
+            });
+
+            document.getElementById('search-button').addEventListener('click', () => {
+                const keyword = (document.getElementById('search-keyword').value || '').trim().toLowerCase();
+                if (!keyword) return;
+                filteredData = commentsData.filter(item => item.name.toLowerCase().includes(keyword) || item.text.toLowerCase().includes(keyword));
+                renderCommentList(filteredData, document.getElementById('search-results'));
+            });
+
+            document.getElementById('reset-button').addEventListener('click', () => {
+                filteredData = commentsData;
+                document.getElementById('search-keyword').value = '';
+                renderCommentList(filteredData, document.getElementById('search-results'));
+            });
+
+            init();
+        })();
+    </script>
+</body>
+</html>

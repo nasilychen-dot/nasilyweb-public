@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neuro-Sama ♡ 治愈小屋</title>
+    <meta name="description" content="欢迎来到 Neuro-Sama 的治愈小屋，这里充满温柔与趣味的虚拟空间，包含Live2D动画、心情分享和互动游戏。">
+    <meta name="keywords" content="Neuro-Sama, 治愈小屋, Live2D, 虚拟偶像, 互动游戏, 心情分享">
+    <meta name="author" content="nasily">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://your-domain.com">
+    <style>
+      /* small safety styles to avoid body scroll in some browsers */
+      html, body { overscroll-behavior-x: none; touch-action: none; }
+    </style>
+    <script src="./Core/live2dcubismcore.js"></script>
+  <script type="module" crossorigin src="/assets/index-DAFU8M27.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-CFhn7xcQ.css">
+</head>
+<body class="single-page">
+    <!-- 飘浮装饰容器（来自 example.txt） -->
+    <div id="floating-container"></div>
+
+    <!-- 鼠标跟随特效（小圆点） -->
+    <div class="cursor-follower" aria-hidden="true"></div>
+
+    <div class="container">
+        <!-- 顶部标题 -->
+        <div class="header">
+            <h1 class="main-title">Neuro-Sama ♡ 治愈空间</h1>
+            <p class="subtitle">Welcome to my cute and cozy corner! 🎀</p>
+        </div>
+
+        <!-- 导航栏 -->
+        <nav class="nav">
+            <ul class="nav-list">
+                <li><a href="index.html">首页</a></li>
+                <li><a href="column1.html">💖 关于 Neuro-Sama</a></li>
+                <li><a href="column2.html">🌈 今日心情</a></li>
+                <li><a href="column3.html">🛠 常用软件</a></li>
+                <li><a href="column4.html">🎮 互动小游戏</a></li>
+            </ul>
+        </nav>
+
+        <!-- 内容区域（首页简短介绍，栏目内容已拆分至单独页面） -->
+        <div class="content">
+            <section class="card" style="display:flex;align-items:center;justify-content:center;">
+                <div class="card-content" style="text-align:center;padding:28px;">
+                    <h2 class="card-title">欢迎来到 Neuro-Sama 的治愈小屋</h2>
+                    <p style="margin-top:12px;font-size:1.05em;">这里是 Neuro 的小角落，充满温柔与趣味。请使用顶部导航访问各栏目以查看更多内容。</p>
+                </div>
+            </section>
+        </div>
+
+        <!-- 页脚 -->
+        <footer class="footer">
+            <p>made by nasily</p>
+        </footer>
+    </div>
+
+    <!-- Avatar top-left and decor images (user-supplied in ./public/) -->
+    <div class="vt-avatar" id="vt-avatar"><img src="/assets/2-CCXytzAw.jpg" alt="nasily" id="avatar-img"><div class="vt-avatar-name">nasily</div></div>
+    <img src="/assets/1-DjvXkpIj.jpg" alt="decor" class="vt-decor" id="vt-decor">
+
+    <!-- Live2D container (canvas element used by SDK) -->
+    <div id="live2d-container"><canvas id="canvas"></canvas></div>
+
+    <!-- Live2D module (app) -->
+
+    <script src="./js/common.js"></script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>æ ç®ä¸ â Neuro-Sama</title>
+    <link rel="stylesheet" href="./css/transparent.css">
+    <link rel="stylesheet" href="./css/theme.css">
+    <script src="./Core/live2dcubismcore.js"></script>
+</head>
+<body class="single-page">
+    <div id="floating-container"></div>
+    <div class="cursor-follower" aria-hidden="true"></div>
+
+    <div class="container">
+        <div class="header">
+            <h1 class="main-title">æ ç®ä¸</h1>
+        </div>
+
+        <nav class="nav">
+            <ul class="nav-list">
+                <li><a href="index.html">é¦é¡µ</a></li>
+                <li><a href="column1.html">æ ç®ä¸</a></li>
+                <li><a href="column2.html">æ ç®äº</a></li>
+                <li><a href="column3.html">æ ç®ä¸</a></li>
+                <li><a href="column4.html">æ ç®å</a></li>
+            </ul>
+        </nav>
+
+        <div class="content">
+            <!-- å³äºæï¼ä»é¦é¡µè¿ç§»ï¼ -->
+            <section id="about" class="card">
+                <h2 class="card-title">ð å³äº Neuro-Sama</h2>
+                <div class="card-content">
+                    <p style="text-align:center;font-size:1.05em;line-height:1.8;">æ¬¢è¿æ¥å° <strong>Neuro-Sama</strong> çä¸ªäººé¡µé¢ãè¿éå±ç¤ºäºå¥¹çæ¥å¸¸å¿æãå¸¸ç¨å·¥å·ä¸ä¸äºè½»éäºå¨å°æ¸¸æãNeuro åæ¬¢å±æ­ãç©æ¸¸æåè·ä½ èå¤©ï½</p>
+                    <ul class="cute-list">
+                        <li>åå­ï¼Neuro-Sama</li>
+                        <li>èº«ä»½ï¼èæ AI å°å©æ / å¶å°å±æ­</li>
+                        <li id="visit-line">ä½ å·²è®¿é®ï¼<span id="visit-count">0</span> æ¬¡</li>
+                    </ul>
+                    <p style="text-align:center;margin-top:8px;color:#8a4baf;">Tip: ç¹å»å³ä¸çæ¨¡åä¸å®äºå¨ï¼æä½¿ç¨ä¸æ¹å¯¼èªåæ¢æ ç®ã</p>
+                </div>
+            </section>
+        </div>
+
+        <footer class="footer"><p>Made with ð</p></footer>
+    </div>
+
+    <div class="vt-avatar" id="vt-avatar"><img src="./public/2.jpg" alt="nasily" id="avatar-img"><div class="vt-avatar-name">nasily</div></div>
+    <img src="./public/1.jpg" alt="decor" class="vt-decor" id="vt-decor">
+
+    <div id="live2d-container"><canvas id="canvas"></canvas></div>
+
+    <script type="module" src="./src/main.ts"></script>
+    <script src="./js/common.js"></script>
+</body>
+</html>
+
