@@ -661,7 +661,7 @@ app.post("/api/comments/:id/like", async (req, res) => {
 
     const id = Number(req.params.id);
     const rawUserId = req.body?.userId ?? req.query?.userId ?? req.headers["x-user-id"];
-    const userRole = String(req.body?.userRole ?? req.query?.userRole ?? req.headers["x-user-role"] || "")
+    const userRole = String((req.body?.userRole ?? req.query?.userRole ?? req.headers["x-user-role"]) || "")
       .trim()
       .toLowerCase();
 
@@ -870,7 +870,7 @@ app.get("/api/admin/users", async (req, res) => {
     if (!db) return;
 
     const rawUserId = req.query?.userId ?? req.headers["x-user-id"];
-    const userRole = String(req.query?.userRole ?? req.headers["x-user-role"] || "")
+    const userRole = String((req.query?.userRole ?? req.headers["x-user-role"]) || "")
       .trim()
       .toLowerCase();
     const userId = Number(rawUserId);
@@ -919,7 +919,7 @@ app.delete("/api/admin/users/:targetUserId", async (req, res) => {
     if (!db) return;
 
     const rawUserId = req.body?.userId ?? req.query?.userId ?? req.headers["x-user-id"];
-    const userRole = String(req.body?.userRole ?? req.query?.userRole ?? req.headers["x-user-role"] || "")
+    const userRole = String((req.body?.userRole ?? req.query?.userRole ?? req.headers["x-user-role"]) || "")
       .trim()
       .toLowerCase();
     const userId = Number(rawUserId);
