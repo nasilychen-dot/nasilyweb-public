@@ -44,7 +44,8 @@
     });
     if (!response.ok) {
       const data = await response.json().catch(() => ({}));
-      throw new Error(data.message || '发布失败');
+      const detail = data.detail ? `（${data.detail}）` : '';
+      throw new Error((data.message || '发布失败') + detail);
     }
     return response.json();
   }

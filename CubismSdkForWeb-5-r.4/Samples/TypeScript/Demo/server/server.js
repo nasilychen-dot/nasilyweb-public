@@ -14,6 +14,9 @@ const PORT = Number(process.env.PORT || 3000);
 const HOST = process.env.HOST || "0.0.0.0";
 const ALLOWED_ORIGIN = process.env.ALLOWED_ORIGIN || "*";
 const DB_RETRY_MS = Number(process.env.DB_RETRY_MS || 10000);
+const AUTO_CREATE_DATABASE = /^(1|true|yes)$/i.test(
+  String(process.env.AUTO_CREATE_DATABASE || "")
+);
 const allowedOrigins = ALLOWED_ORIGIN.split(",")
   .map((v) => v.trim())
   .filter(Boolean);
@@ -43,21 +46,30 @@ function requireConfig() {
 async function initDatabase() {
   requireConfig();
 
-  const adminPool = mysql.createPool({
-    host: dbConfig.host,
-    port: dbConfig.port,
-    user: dbConfig.user,
-    password: dbConfig.password,
-    charset: "utf8mb4",
-    connectionLimit: 2,
-  });
+  if (AUTO_CREATE_DATABASE) {
+    const adminPool = mysql.createPool({
+      host: dbConfig.host,
+      port: dbConfig.port,
+      user: dbConfig.user,
+      password: dbConfig.password,
+      charset: "utf8mb4",
+      connectionLimit: 2,
+    });
 
-  await adminPool.query(
-    `CREATE DATABASE IF NOT EXISTS \`${process.env.RDS_DATABASE}\` DEFAULT CHARACTER SET utf8mb4;`
-  );
-  await adminPool.end();
+    try {
+      await adminPool.query(
+        `CREATE DATABASE IF NOT EXISTS \`${process.env.RDS_DATABASE}\` DEFAULT CHARACTER SET utf8mb4;`
+      );
+    } catch (error) {
+      const code = error && error.code ? error.code : "UNKNOWN";
+      console.warn(`自动建库失败（${code}），将继续连接现有数据库`);
+    } finally {
+      await adminPool.end();
+    }
+  }
 
   pool = mysql.createPool(dbConfig);
+  await pool.query("SELECT 1");
 
   await pool.query(`
     CREATE TABLE IF NOT EXISTS guestbook_comments (
@@ -76,6 +88,24 @@ async function initDatabase() {
 
   dbReady = true;
   lastDbError = "";
+}
+
+function maybeScheduleReconnect(error) {
+  const code = error && error.code ? error.code : "";
+  const reconnectCodes = new Set([
+    "PROTOCOL_CONNECTION_LOST",
+    "ECONNRESET",
+    "ECONNREFUSED",
+    "ETIMEDOUT",
+    "ER_ACCESS_DENIED_ERROR",
+    "ER_BAD_DB_ERROR",
+  ]);
+
+  if (reconnectCodes.has(code)) {
+    dbReady = false;
+    lastDbError = error && error.message ? error.message : String(code || "数据库连接异常");
+    connectDatabaseWithRetry();
+  }
 }
 
 function getPoolOrReply503(res) {
@@ -184,7 +214,11 @@ app.get("/api/comments", async (req, res) => {
     );
   } catch (error) {
     console.error(error);
-    res.status(500).json({ message: "查询留言失败" });
+    maybeScheduleReconnect(error);
+    res.status(500).json({
+      message: "查询留言失败",
+      detail: error && error.message ? error.message : "未知错误",
+    });
   }
 });
 
@@ -239,7 +273,11 @@ app.post("/api/comments", async (req, res) => {
     });
   } catch (error) {
     console.error(error);
-    res.status(500).json({ message: "发布留言失败" });
+    maybeScheduleReconnect(error);
+    res.status(500).json({
+      message: "发布留言失败",
+      detail: error && error.message ? error.message : "未知错误",
+    });
   }
 });
 
@@ -274,7 +312,11 @@ app.post("/api/comments/:id/like", async (req, res) => {
     res.json({ likes: Number(rows[0].likes || 0) });
   } catch (error) {
     console.error(error);
-    res.status(500).json({ message: "点赞失败" });
+    maybeScheduleReconnect(error);
+    res.status(500).json({
+      message: "点赞失败",
+      detail: error && error.message ? error.message : "未知错误",
+    });
   }
 });
 
@@ -305,7 +347,11 @@ app.delete("/api/comments/:id", async (req, res) => {
     res.json({ ok: true });
   } catch (error) {
     console.error(error);
-    res.status(500).json({ message: "删除失败" });
+    maybeScheduleReconnect(error);
+    res.status(500).json({
+      message: "删除失败",
+      detail: error && error.message ? error.message : "未知错误",
+    });
   }
 });
 
