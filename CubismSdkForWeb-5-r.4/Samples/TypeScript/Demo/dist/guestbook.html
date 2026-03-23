@@ -4,7 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>访客留言 — Neuro-Sama</title>
-    <link rel="canonical" href="https://www.nasily.cn/guestbook.html">
+    <link rel="canonical" href="https://www.nasily.cn/guestbook.html">
+
+
     <script src="./Core/live2dcubismcore.js"></script>
     <style>
         /* 三栏布局容器 */
@@ -30,20 +32,18 @@
         }
 
         .guestbook-column.left {
-            min-width: 280px;
-            max-width: 340px;
-            flex: 0 0 320px;
+            max-width: 280px;
+            flex: 0 0 280px;
         }
 
         .guestbook-column.center {
             flex: 1;
-            min-width: 520px;
+            min-width: 400px;
         }
 
         .guestbook-column.right {
-            min-width: 320px;
-            max-width: 460px;
-            flex: 0 0 400px;
+            max-width: 360px;
+            flex: 0 0 360px;
         }
 
         .guestbook-content-wrap {
@@ -53,16 +53,8 @@
             position: relative;
             margin-top: 10px;
             height: calc(100vh - 96px - 72px);
-            padding: 8px 360px 12px 12px;
-            gap: 10px;
-        }
-
-        /* 留言页专用：缩小并右移 Live2D，避免遮挡右侧查询栏 */
-        body.single-page #live2d-container {
-            width: 320px;
-            height: 430px;
-            right: 12px;
-            bottom: 12px;
+            padding: 0;
+            gap: 16px;
         }
 
         /* 登录模块 */
@@ -509,37 +501,17 @@
             border: 1px solid #bee5eb;
         }
 
-        @media (max-width: 1600px) {
-            .guestbook-content-wrap {
-                padding-right: 320px;
-            }
-            .guestbook-column.left {
-                max-width: 300px;
-                flex: 0 0 280px;
-            }
-            .guestbook-column.right {
-                max-width: 380px;
-                flex: 0 0 340px;
-            }
-            .guestbook-column.center {
-                min-width: 420px;
-            }
-        }
-
         @media (max-width: 1400px) {
-            .guestbook-content-wrap {
-                padding-right: 260px;
-            }
             .guestbook-column.left {
-                max-width: 280px;
-                flex: 0 0 270px;
+                max-width: 240px;
+                flex: 0 0 240px;
             }
             .guestbook-column.right {
-                max-width: 360px;
-                flex: 0 0 320px;
+                max-width: 300px;
+                flex: 0 0 300px;
             }
             .guestbook-column.center {
-                min-width: 420px;
+                min-width: 360px;
             }
         }
 
@@ -548,14 +520,8 @@
                 flex-direction: column;
             }
             .guestbook-content-wrap {
-                padding: 8px 10px 12px 10px;
+                padding: 0;
                 overflow-y: auto;
-            }
-            body.single-page #live2d-container {
-                width: 260px;
-                height: 350px;
-                right: 8px;
-                bottom: 8px;
             }
             .guestbook-column {
                 max-width: 100% !important;
@@ -717,7 +683,8 @@
     <img src="/assets/1-DjvXkpIj.jpg" alt="decor" class="vt-decor" id="vt-decor">
 
     <div id="live2d-container"><canvas id="canvas"></canvas></div>
-
+
+
     <script src="./js/common.js"></script>
     <script src="./js/login.js"></script>
     <script src="./js/guestbook.js"></script>
