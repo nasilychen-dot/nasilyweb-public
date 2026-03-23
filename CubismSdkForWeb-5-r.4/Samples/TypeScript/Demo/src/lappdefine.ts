@@ -40,8 +40,8 @@ export const ViewLogicalMaxBottom = -2.0;
 export const ViewLogicalMaxTop = 2.0;
 
 // 相対パス
-// Demo's live2D assets live under `public/Resources/` in this project layout
-export const ResourcesPath = './public/Resources/';
+// Vite serves `public/*` at site root, so model assets must be loaded from `./Resources/`
+export const ResourcesPath = './Resources/';
 
 // モデルの後ろにある背景の画像ファイル
 export const BackImageName = '';
