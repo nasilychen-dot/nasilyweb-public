@@ -5,6 +5,7 @@ const path = require("path");
 const express = require("express");
 const mysql = require("mysql2/promise");
 const dotenv = require("dotenv");
+const crypto = require("crypto");
 
 const appRoot = path.resolve(__dirname, "..");
 dotenv.config({ path: path.join(appRoot, ".env") });
@@ -71,20 +72,50 @@ async function initDatabase() {
   pool = mysql.createPool(dbConfig);
   await pool.query("SELECT 1");
 
+  // Create users table
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS users (
+      id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+      username VARCHAR(10) NOT NULL UNIQUE,
+      password_hash VARCHAR(255) NOT NULL,
+      role ENUM('user', 'admin') NOT NULL DEFAULT 'user',
+      created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      PRIMARY KEY (id),
+      INDEX idx_username (username)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+  `);
+
+  // Create guestbook_comments table
   await pool.query(`
     CREATE TABLE IF NOT EXISTS guestbook_comments (
       id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-      user_id VARCHAR(64) NOT NULL,
+      user_id INT UNSIGNED NOT NULL,
+      username VARCHAR(10) NOT NULL,
       name VARCHAR(100) NOT NULL,
       text TEXT NOT NULL,
       likes INT UNSIGNED NOT NULL DEFAULT 0,
       created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
       PRIMARY KEY (id),
+      UNIQUE KEY unique_user_comment (user_id),
       INDEX idx_created_at (created_at),
       INDEX idx_user_id (user_id),
-      FULLTEXT INDEX idx_name_text (name, text)
+      FULLTEXT INDEX idx_name_text (name, text),
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
   `);
+
+  // Insert default admin user if not exists
+  const adminUsername = 'nasily';
+  const adminPassword = '2580';
+  const [existingAdmin] = await pool.query('SELECT id FROM users WHERE username = ?', [adminUsername]);
+  if (existingAdmin.length === 0) {
+    const adminHash = hashPassword(adminPassword);
+    await pool.query(
+      'INSERT INTO users (username, password_hash, role) VALUES (?, ?, ?)',
+      [adminUsername, adminHash, 'admin']
+    );
+    console.log('默认管理员账户已创建（账号: nasily, 密码: 2580）');
+  }
 
   dbReady = true;
   lastDbError = "";
@@ -118,6 +149,21 @@ function getPoolOrReply503(res) {
   return pool;
 }
 
+function hashPassword(password) {
+  return crypto.createHash('sha256').update(password).digest('hex');
+}
+
+function validateUsername(username) {
+  if (!username || typeof username !== 'string') return false;
+  if (username.length > 10) return false;
+  return /^[a-zA-Z0-9_-]+$/.test(username);
+}
+
+function validatePassword(password) {
+  if (!password || typeof password !== 'string') return false;
+  return /^\d{4}$/.test(password);
+}
+
 async function connectDatabaseWithRetry() {
   try {
     await initDatabase();
@@ -143,11 +189,134 @@ app.use((req, res, next) => {
   }
   res.header("Access-Control-Allow-Methods", "GET,POST,DELETE,OPTIONS");
   res.header("Access-Control-Allow-Headers", "Content-Type,Authorization");
+  res.header("Access-Control-Allow-Credentials", "true");
 
   if (req.method === "OPTIONS") {
     return res.sendStatus(204);
   }
   next();
+});
+
+// ==================== Auth APIs ====================
+app.post("/api/auth/register", async (req, res) => {
+  try {
+    const db = getPoolOrReply503(res);
+    if (!db) return;
+
+    const username = String(req.body.username || "").trim();
+    const password = String(req.body.password || "").trim();
+
+    if (!validateUsername(username)) {
+      return res.status(400).json({ 
+        message: "用户名不符合要求",
+        detail: "用户名需为10字以内英文字母、数字、下划线或连字符"
+      });
+    }
+
+    if (!validatePassword(password)) {
+      return res.status(400).json({ 
+        message: "密码不符合要求",
+        detail: "密码需为4位数字"
+      });
+    }
+
+    const passwordHash = hashPassword(password);
+    
+    try {
+      const [result] = await db.query(
+        'INSERT INTO users (username, password_hash, role) VALUES (?, ?, ?)',
+        [username, passwordHash, 'user']
+      );
+
+      return res.status(201).json({
+        ok: true,
+        message: "注册成功",
+        userId: result.insertId,
+        username: username,
+        role: 'user'
+      });
+    } catch (dbError) {
+      if (dbError.code === 'ER_DUP_ENTRY') {
+        return res.status(409).json({
+          message: "用户名已存在",
+          detail: "该用户名已被注册，请选择其他用户名"
+        });
+      }
+      throw dbError;
+    }
+  } catch (error) {
+    console.error(error);
+    maybeScheduleReconnect(error);
+    res.status(500).json({
+      message: "注册失败",
+      detail: error && error.message ? error.message : "未知错误"
+    });
+  }
+});
+
+app.post("/api/auth/login", async (req, res) => {
+  try {
+    const db = getPoolOrReply503(res);
+    if (!db) return;
+
+    const username = String(req.body.username || "").trim();
+    const password = String(req.body.password || "").trim();
+    const isGuest = req.body.isGuest === true;
+
+    // 访客登录
+    if (isGuest) {
+      const guestId = 'guest_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+      return res.json({
+        ok: true,
+        message: "访客登录成功",
+        userId: guestId,
+        username: "访客",
+        role: 'guest'
+      });
+    }
+
+    // 用户登录
+    if (!username || !password) {
+      return res.status(400).json({
+        message: "缺少用户名或密码"
+      });
+    }
+
+    const [users] = await db.query(
+      'SELECT id, username, password_hash, role FROM users WHERE username = ? LIMIT 1',
+      [username]
+    );
+
+    if (users.length === 0) {
+      return res.status(401).json({
+        message: "用户名或密码错误"
+      });
+    }
+
+    const user = users[0];
+    const passwordHash = hashPassword(password);
+
+    if (user.password_hash !== passwordHash) {
+      return res.status(401).json({
+        message: "用户名或密码错误"
+      });
+    }
+
+    return res.json({
+      ok: true,
+      message: "登录成功",
+      userId: user.id,
+      username: user.username,
+      role: user.role
+    });
+  } catch (error) {
+    console.error(error);
+    maybeScheduleReconnect(error);
+    res.status(500).json({
+      message: "登录失败",
+      detail: error && error.message ? error.message : "未知错误"
+    });
+  }
 });
 
 app.get("/api/health", async (_req, res) => {
@@ -185,7 +354,7 @@ app.get("/api/comments", async (req, res) => {
     if (keyword) {
       const like = `%${keyword}%`;
       [rows] = await db.query(
-        `SELECT id, user_id, name, text, likes, created_at
+        `SELECT id, user_id, username, name, text, likes, created_at
          FROM guestbook_comments
          WHERE name LIKE ? OR text LIKE ?
          ORDER BY created_at DESC
@@ -194,7 +363,7 @@ app.get("/api/comments", async (req, res) => {
       );
     } else {
       [rows] = await db.query(
-        `SELECT id, user_id, name, text, likes, created_at
+        `SELECT id, user_id, username, name, text, likes, created_at
          FROM guestbook_comments
          ORDER BY created_at DESC
          LIMIT ?`,
@@ -206,6 +375,7 @@ app.get("/api/comments", async (req, res) => {
       rows.map((r) => ({
         id: String(r.id),
         userId: r.user_id,
+        username: r.username,
         name: r.name,
         text: r.text,
         likes: Number(r.likes || 0),
@@ -229,29 +399,50 @@ app.post("/api/comments", async (req, res) => {
       return;
     }
 
-    const userId = String(req.body.userId || "").trim();
-    const name = String(req.body.name || "匿名访客").trim().slice(0, 100);
+    const userId = Number(req.body.userId);
+    const username = String(req.body.username || "").trim();
+    const role = String(req.body.role || "").trim();
+    const name = String(req.body.name || username).trim().slice(0, 100);
     const text = String(req.body.text || "").trim();
 
-    if (!userId) {
-      return res.status(400).json({ message: "缺少 userId" });
+    // 验证用户身份：只有登录用户（非访客）才能发表留言
+    if (!userId || isNaN(userId) || role === 'guest') {
+      return res.status(401).json({ 
+        message: "未授权的操作",
+        detail: "只有登录用户才能发表留言"
+      });
     }
+
     if (!text) {
       return res.status(400).json({ message: "留言内容不能为空" });
     }
+
     if (text.length > 2000) {
       return res.status(400).json({ message: "留言内容过长（最多2000字）" });
     }
 
+    // 检查用户是否已有留言（每个用户只能保有1条留言）
+    const [existingComments] = await db.query(
+      'SELECT id FROM guestbook_comments WHERE user_id = ? LIMIT 1',
+      [userId]
+    );
+
+    if (existingComments.length > 0) {
+      return res.status(409).json({
+        message: "已有留言未删除",
+        detail: "您已经发表过留言，如需发表新留言请先删除之前的留言"
+      });
+    }
+
     const [result] = await db.query(
-      `INSERT INTO guestbook_comments (user_id, name, text, likes)
-       VALUES (?, ?, ?, 0)`,
-      [userId, name || "匿名访客", text]
+      `INSERT INTO guestbook_comments (user_id, username, name, text, likes)
+       VALUES (?, ?, ?, ?, 0)`,
+      [userId, username, name || username, text]
     );
 
     const id = String(result.insertId);
     const [rows] = await db.query(
-      `SELECT id, user_id, name, text, likes, created_at
+      `SELECT id, user_id, username, name, text, likes, created_at
        FROM guestbook_comments
        WHERE id = ?
        LIMIT 1`,
@@ -266,6 +457,7 @@ app.post("/api/comments", async (req, res) => {
     res.status(201).json({
       id: String(row.id),
       userId: row.user_id,
+      username: row.username,
       name: row.name,
       text: row.text,
       likes: Number(row.likes || 0),
@@ -289,10 +481,55 @@ app.post("/api/comments/:id/like", async (req, res) => {
     }
 
     const id = String(req.params.id || "").trim();
+    const userId = Number(req.body.userId);
+
     if (!id) {
       return res.status(400).json({ message: "缺少留言ID" });
     }
 
+    // 检查用户是否已达到点赞次数限制（≤10次）
+    const [likeRecords] = await db.query(
+      `SELECT COUNT(*) as count FROM comment_likes WHERE comment_id = ? AND user_id = ?`,
+      [id, userId]
+    );
+
+    if (likeRecords[0].count >= 10) {
+      return res.status(400).json({
+        message: "点赞次数已达上限",
+        detail: "每条留言最多点赞10次"
+      });
+    }
+
+    // 记录点赞
+    try {
+      await db.query(
+        `INSERT INTO comment_likes (comment_id, user_id) VALUES (?, ?)`,
+        [id, userId]
+      );
+    } catch (err) {
+      // 如果点赞表不存在，先创建
+      if (err.code === 'ER_NO_SUCH_TABLE') {
+        await db.query(`
+          CREATE TABLE IF NOT EXISTS comment_likes (
+            id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+            comment_id BIGINT UNSIGNED NOT NULL,
+            user_id INT UNSIGNED NOT NULL,
+            created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY (id),
+            UNIQUE KEY unique_like (comment_id, user_id),
+            FOREIGN KEY (comment_id) REFERENCES guestbook_comments(id) ON DELETE CASCADE
+          ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+        `);
+        await db.query(
+          `INSERT INTO comment_likes (comment_id, user_id) VALUES (?, ?)`,
+          [id, userId]
+        );
+      } else if (err.code !== 'ER_DUP_ENTRY') {
+        throw err;
+      }
+    }
+
+    // 更新点赞数
     await db.query(
       `UPDATE guestbook_comments
        SET likes = likes + 1
@@ -328,23 +565,43 @@ app.delete("/api/comments/:id", async (req, res) => {
     }
 
     const id = String(req.params.id || "").trim();
-    const userId = String(req.body.userId || req.query.userId || "").trim();
+    const userId = Number(req.body.userId);
+    const userRole = String(req.body.userRole || "").trim();
 
     if (!id || !userId) {
       return res.status(400).json({ message: "缺少参数" });
     }
 
+    // 获取留言信息，检查所有权
+    const [comments] = await db.query(
+      'SELECT user_id FROM guestbook_comments WHERE id = ? LIMIT 1',
+      [id]
+    );
+
+    if (comments.length === 0) {
+      return res.status(404).json({ message: "留言不存在" });
+    }
+
+    const commentOwnerId = comments[0].user_id;
+
+    // 权限检查：只能删除自己的留言，或者管理员可以删除任何留言
+    if (userId !== commentOwnerId && userRole !== 'admin') {
+      return res.status(403).json({
+        message: "无权限删除此留言",
+        detail: "只能删除自己的留言"
+      });
+    }
+
     const [result] = await db.query(
-      `DELETE FROM guestbook_comments
-       WHERE id = ? AND user_id = ?`,
-      [id, userId]
+      'DELETE FROM guestbook_comments WHERE id = ?',
+      [id]
     );
 
     if (result.affectedRows === 0) {
-      return res.status(403).json({ message: "仅允许删除自己的留言或留言不存在" });
+      return res.status(500).json({ message: "删除失败" });
     }
 
-    res.json({ ok: true });
+    res.json({ ok: true, message: "删除成功" });
   } catch (error) {
     console.error(error);
     maybeScheduleReconnect(error);
