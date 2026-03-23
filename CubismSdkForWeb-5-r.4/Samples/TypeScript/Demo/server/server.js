@@ -35,6 +35,19 @@ const dbConfig = {
 let pool;
 let dbReady = false;
 let lastDbError = "";
+let hasCommentUsernameColumn = true;
+
+async function refreshCommentSchemaFlags() {
+  try {
+    const [rows] = await pool.query(
+      `SHOW COLUMNS FROM guestbook_comments LIKE 'username'`
+    );
+    hasCommentUsernameColumn = rows.length > 0;
+  } catch (error) {
+    hasCommentUsernameColumn = false;
+    console.warn('检测留言表字段失败，回退兼容模式:', error.message || error);
+  }
+}
 
 function requireConfig() {
   const required = ["RDS_HOST", "RDS_USER", "RDS_PASSWORD", "RDS_DATABASE"];
@@ -140,6 +153,8 @@ async function initDatabase() {
     // 某些历史数据或版本下可能无法立即变更为 NOT NULL，保留兼容继续运行
     console.warn('设置 username 为 NOT NULL 失败（可忽略）:', error.message || error);
   }
+
+  await refreshCommentSchemaFlags();
 
   // Create comment_likes table
   await pool.query(`
@@ -405,10 +420,13 @@ app.get("/api/comments", async (req, res) => {
     const limit = Math.min(200, Math.max(1, Number(req.query.limit || 100)));
 
     let rows;
+    const selectColumns = hasCommentUsernameColumn
+      ? `id, user_id, username, name, text, likes, created_at`
+      : `id, user_id, name, text, likes, created_at`;
     if (keyword) {
       const like = `%${keyword}%`;
       [rows] = await db.query(
-        `SELECT id, user_id, username, name, text, likes, created_at
+        `SELECT ${selectColumns}
          FROM guestbook_comments
          WHERE name LIKE ? OR text LIKE ?
          ORDER BY created_at DESC
@@ -417,7 +435,7 @@ app.get("/api/comments", async (req, res) => {
       );
     } else {
       [rows] = await db.query(
-        `SELECT id, user_id, username, name, text, likes, created_at
+        `SELECT ${selectColumns}
          FROM guestbook_comments
          ORDER BY created_at DESC
          LIMIT ?`,
@@ -429,7 +447,7 @@ app.get("/api/comments", async (req, res) => {
       rows.map((r) => ({
         id: String(r.id),
         userId: r.user_id,
-        username: r.username || r.name || '匿名访客',
+        username: (hasCommentUsernameColumn ? r.username : undefined) || r.name || '匿名访客',
         name: r.name,
         text: r.text,
         likes: Number(r.likes || 0),
@@ -507,15 +525,29 @@ app.post("/api/comments", async (req, res) => {
       });
     }
 
-    const [result] = await db.query(
-      `INSERT INTO guestbook_comments (user_id, username, name, text, likes)
-       VALUES (?, ?, ?, ?, 0)`,
-      [userId, user.username, name || user.username, text]
-    );
+    let result;
+    if (hasCommentUsernameColumn) {
+      const [insertResult] = await db.query(
+        `INSERT INTO guestbook_comments (user_id, username, name, text, likes)
+         VALUES (?, ?, ?, ?, 0)`,
+        [userId, user.username, name || user.username, text]
+      );
+      result = insertResult;
+    } else {
+      const [insertResult] = await db.query(
+        `INSERT INTO guestbook_comments (user_id, name, text, likes)
+         VALUES (?, ?, ?, 0)`,
+        [userId, name || user.username, text]
+      );
+      result = insertResult;
+    }
 
     const id = String(result.insertId);
+    const selectCreatedColumns = hasCommentUsernameColumn
+      ? `id, user_id, username, name, text, likes, created_at`
+      : `id, user_id, name, text, likes, created_at`;
     const [rows] = await db.query(
-      `SELECT id, user_id, username, name, text, likes, created_at
+      `SELECT ${selectCreatedColumns}
        FROM guestbook_comments
        WHERE id = ?
        LIMIT 1`,
@@ -530,7 +562,7 @@ app.post("/api/comments", async (req, res) => {
     res.status(201).json({
       id: String(row.id),
       userId: row.user_id,
-      username: row.username,
+      username: (hasCommentUsernameColumn ? row.username : undefined) || row.name || user.username,
       name: row.name,
       text: row.text,
       likes: Number(row.likes || 0),
