@@ -39,9 +39,17 @@
   }
 
   async function deleteCommentFromDB(id, userId, userRole) {
-    const response = await fetch(apiUrl(`/api/comments/${encodeURIComponent(id)}`), {
+    const params = new URLSearchParams({
+      userId: String(userId),
+      userRole: String(userRole || '')
+    });
+    const response = await fetch(apiUrl(`/api/comments/${encodeURIComponent(id)}?${params.toString()}`), {
       method: 'DELETE',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'X-User-Id': String(userId),
+        'X-User-Role': String(userRole || '')
+      },
       body: JSON.stringify({ userId, userRole })
     });
     if (!response.ok) {

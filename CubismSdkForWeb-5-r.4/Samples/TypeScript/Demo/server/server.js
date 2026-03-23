@@ -679,10 +679,14 @@ app.delete("/api/comments/:id", async (req, res) => {
     }
 
     const id = String(req.params.id || "").trim();
-    const userId = Number(req.body.userId);
-    const userRole = String(req.body.userRole || "").trim();
+    const rawUserId =
+      req.body?.userId ?? req.query?.userId ?? req.headers["x-user-id"];
+    const rawUserRole =
+      req.body?.userRole ?? req.query?.userRole ?? req.headers["x-user-role"];
+    const userId = Number(rawUserId);
+    const userRole = String(rawUserRole || "").trim().toLowerCase();
 
-    if (!id || !userId) {
+    if (!id || !Number.isFinite(userId) || userId <= 0) {
       return res.status(400).json({ message: "缺少参数" });
     }
 
@@ -696,9 +700,13 @@ app.delete("/api/comments/:id", async (req, res) => {
       return res.status(404).json({ message: "留言不存在" });
     }
 
-    const commentOwnerId = comments[0].user_id;
+    const commentOwnerId = Number(comments[0].user_id);
 
     // 权限检查：只能删除自己的留言，或者管理员可以删除任何留言
+    if (!Number.isFinite(commentOwnerId)) {
+      return res.status(500).json({ message: "留言数据异常" });
+    }
+
     if (userId !== commentOwnerId && userRole !== 'admin') {
       return res.status(403).json({
         message: "无权限删除此留言",
