@@ -104,6 +104,43 @@ async function initDatabase() {
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
   `);
 
+  // 兼容历史表结构：旧表可能没有 username 字段，导致查询/发布失败
+  try {
+    const [usernameColumn] = await pool.query(
+      `SHOW COLUMNS FROM guestbook_comments LIKE 'username'`
+    );
+    if (!usernameColumn.length) {
+      await pool.query(
+        `ALTER TABLE guestbook_comments ADD COLUMN username VARCHAR(10) NULL AFTER user_id`
+      );
+    }
+  } catch (error) {
+    // 重复列或其他可恢复错误不应中断启动
+    const code = error && error.code ? error.code : '';
+    if (code !== 'ER_DUP_FIELDNAME') {
+      console.warn('检查/补齐 username 字段失败:', error.message || error);
+    }
+  }
+
+  try {
+    await pool.query(
+      `UPDATE guestbook_comments
+       SET username = LEFT(COALESCE(name, '匿名访客'), 10)
+       WHERE username IS NULL OR username = ''`
+    );
+  } catch (error) {
+    console.warn('回填 username 数据失败:', error.message || error);
+  }
+
+  try {
+    await pool.query(
+      `ALTER TABLE guestbook_comments MODIFY COLUMN username VARCHAR(10) NOT NULL`
+    );
+  } catch (error) {
+    // 某些历史数据或版本下可能无法立即变更为 NOT NULL，保留兼容继续运行
+    console.warn('设置 username 为 NOT NULL 失败（可忽略）:', error.message || error);
+  }
+
   // Create comment_likes table
   await pool.query(`
     CREATE TABLE IF NOT EXISTS comment_likes (
@@ -392,7 +429,7 @@ app.get("/api/comments", async (req, res) => {
       rows.map((r) => ({
         id: String(r.id),
         userId: r.user_id,
-        username: r.username,
+        username: r.username || r.name || '匿名访客',
         name: r.name,
         text: r.text,
         likes: Number(r.likes || 0),
