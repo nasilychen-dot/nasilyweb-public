@@ -104,6 +104,23 @@ async function initDatabase() {
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
   `);
 
+  // Create comment_likes table
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS comment_likes (
+      id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+      comment_id BIGINT UNSIGNED NOT NULL,
+      user_id INT UNSIGNED NOT NULL,
+      like_count INT UNSIGNED NOT NULL DEFAULT 0,
+      created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      PRIMARY KEY (id),
+      UNIQUE KEY unique_like_user_comment (comment_id, user_id),
+      INDEX idx_comment_id (comment_id),
+      INDEX idx_user_id (user_id),
+      FOREIGN KEY (comment_id) REFERENCES guestbook_comments(id) ON DELETE CASCADE,
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+  `);
+
   // Insert default admin user if not exists
   const adminUsername = 'nasily';
   const adminPassword = '2580';
@@ -400,9 +417,9 @@ app.post("/api/comments", async (req, res) => {
     }
 
     const userId = Number(req.body.userId);
-    const username = String(req.body.username || "").trim();
+    const usernameInput = String(req.body.username || "").trim();
     const role = String(req.body.role || "").trim();
-    const name = String(req.body.name || username).trim().slice(0, 100);
+    const name = String(req.body.name || usernameInput).trim().slice(0, 100);
     const text = String(req.body.text || "").trim();
 
     // 验证用户身份：只有登录用户（非访客）才能发表留言
@@ -421,6 +438,25 @@ app.post("/api/comments", async (req, res) => {
       return res.status(400).json({ message: "留言内容过长（最多2000字）" });
     }
 
+    // 服务端二次校验用户身份，避免伪造 userId/username
+    const [userRows] = await db.query(
+      'SELECT id, username, role FROM users WHERE id = ? LIMIT 1',
+      [userId]
+    );
+    if (userRows.length === 0) {
+      return res.status(401).json({
+        message: "用户不存在或未登录",
+        detail: "请重新登录后再发布留言"
+      });
+    }
+    const user = userRows[0];
+    if (user.role === 'guest') {
+      return res.status(401).json({
+        message: "未授权的操作",
+        detail: "访客不能发布留言"
+      });
+    }
+
     // 检查用户是否已有留言（每个用户只能保有1条留言）
     const [existingComments] = await db.query(
       'SELECT id FROM guestbook_comments WHERE user_id = ? LIMIT 1',
@@ -437,7 +473,7 @@ app.post("/api/comments", async (req, res) => {
     const [result] = await db.query(
       `INSERT INTO guestbook_comments (user_id, username, name, text, likes)
        VALUES (?, ?, ?, ?, 0)`,
-      [userId, username, name || username, text]
+      [userId, user.username, name || user.username, text]
     );
 
     const id = String(result.insertId);
@@ -480,53 +516,62 @@ app.post("/api/comments/:id/like", async (req, res) => {
       return;
     }
 
-    const id = String(req.params.id || "").trim();
+    const id = Number(req.params.id);
     const userId = Number(req.body.userId);
 
-    if (!id) {
+    if (!id || Number.isNaN(id)) {
       return res.status(400).json({ message: "缺少留言ID" });
     }
+    if (!userId || Number.isNaN(userId)) {
+      return res.status(400).json({ message: "缺少有效用户ID" });
+    }
 
-    // 检查用户是否已达到点赞次数限制（≤10次）
+    // 先检查留言是否存在
+    const [commentRows] = await db.query(
+      `SELECT id FROM guestbook_comments WHERE id = ? LIMIT 1`,
+      [id]
+    );
+    if (commentRows.length === 0) {
+      return res.status(404).json({ message: "留言不存在" });
+    }
+
+    // 用户必须是已注册用户（访客 userId 不是数字，前面已拦截）
+    const [userRows] = await db.query(
+      `SELECT id FROM users WHERE id = ? LIMIT 1`,
+      [userId]
+    );
+    if (userRows.length === 0) {
+      return res.status(401).json({
+        message: "用户不存在或未登录",
+        detail: "请先登录后再点赞"
+      });
+    }
+
+    // 检查用户对该留言已点赞次数（≤10次）
     const [likeRecords] = await db.query(
-      `SELECT COUNT(*) as count FROM comment_likes WHERE comment_id = ? AND user_id = ?`,
+      `SELECT like_count FROM comment_likes WHERE comment_id = ? AND user_id = ? LIMIT 1`,
       [id, userId]
     );
 
-    if (likeRecords[0].count >= 10) {
+    const currentLikeCount = likeRecords.length ? Number(likeRecords[0].like_count || 0) : 0;
+    if (currentLikeCount >= 10) {
       return res.status(400).json({
         message: "点赞次数已达上限",
         detail: "每条留言最多点赞10次"
       });
     }
 
-    // 记录点赞
-    try {
+    // 记录点赞次数
+    if (likeRecords.length === 0) {
       await db.query(
-        `INSERT INTO comment_likes (comment_id, user_id) VALUES (?, ?)`,
+        `INSERT INTO comment_likes (comment_id, user_id, like_count) VALUES (?, ?, 1)`,
         [id, userId]
       );
-    } catch (err) {
-      // 如果点赞表不存在，先创建
-      if (err.code === 'ER_NO_SUCH_TABLE') {
-        await db.query(`
-          CREATE TABLE IF NOT EXISTS comment_likes (
-            id INT UNSIGNED NOT NULL AUTO_INCREMENT,
-            comment_id BIGINT UNSIGNED NOT NULL,
-            user_id INT UNSIGNED NOT NULL,
-            created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-            PRIMARY KEY (id),
-            UNIQUE KEY unique_like (comment_id, user_id),
-            FOREIGN KEY (comment_id) REFERENCES guestbook_comments(id) ON DELETE CASCADE
-          ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-        `);
-        await db.query(
-          `INSERT INTO comment_likes (comment_id, user_id) VALUES (?, ?)`,
-          [id, userId]
-        );
-      } else if (err.code !== 'ER_DUP_ENTRY') {
-        throw err;
-      }
+    } else {
+      await db.query(
+        `UPDATE comment_likes SET like_count = like_count + 1 WHERE comment_id = ? AND user_id = ?`,
+        [id, userId]
+      );
     }
 
     // 更新点赞数
