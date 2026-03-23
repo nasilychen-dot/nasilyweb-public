@@ -4,6 +4,7 @@
     "start": "node copy_resources.js && vite --host",
     "start:api": "node server/server.js",
     "start:prod": "node server/server.js",
+    "start:ecs": "npm run build:prod && npm run start:api",
     "build:with-api": "node copy_resources.js && vite build && node server/server.js",
     "build": "tsc --noEmit && node copy_resources.js && vite build --mode development",
     "build:prod": "node copy_resources.js && vite build",

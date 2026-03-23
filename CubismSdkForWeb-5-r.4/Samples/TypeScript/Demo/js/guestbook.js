@@ -5,14 +5,7 @@
     document.querySelector('meta[name="guestbook-api-base"]')?.getAttribute('content') ||
     '';
   const configuredApiBase = configuredApiBaseRaw.replace(/\/$/, '');
-  const autoApiBase =
-    !configuredApiBase &&
-    typeof window !== 'undefined' &&
-    window.location &&
-    window.location.port === '5000'
-      ? `${window.location.protocol}//${window.location.hostname}:3000`
-      : '';
-  const API_BASE = configuredApiBase || autoApiBase;
+  const API_BASE = configuredApiBase;
 
   function apiUrl(path) {
     return `${API_BASE}${path}`;
@@ -36,7 +29,9 @@
       headers: { 'Accept': 'application/json' }
     });
     if (!response.ok) {
-      throw new Error('查询留言失败');
+      const data = await response.json().catch(() => ({}));
+      const detail = data.detail ? `（${data.detail}）` : '';
+      throw new Error((data.message || '查询留言失败') + detail);
     }
     return response.json();
   }
@@ -197,7 +192,7 @@
     } catch (error) {
       const container = document.getElementById('search-results');
       if (container) {
-        container.innerHTML = '<div style="padding:12px;color:#d63384;">留言服务暂不可用，请稍后重试。</div>';
+        container.innerHTML = `<div style="padding:12px;color:#d63384;">${error.message || '留言服务暂不可用，请稍后重试。'}</div>`;
       }
       console.error(error);
     }

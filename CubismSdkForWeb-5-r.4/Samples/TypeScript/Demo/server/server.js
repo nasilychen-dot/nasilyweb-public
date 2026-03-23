@@ -13,6 +13,7 @@ const app = express();
 const PORT = Number(process.env.PORT || 3000);
 const HOST = process.env.HOST || "0.0.0.0";
 const ALLOWED_ORIGIN = process.env.ALLOWED_ORIGIN || "*";
+const DB_RETRY_MS = Number(process.env.DB_RETRY_MS || 10000);
 const allowedOrigins = ALLOWED_ORIGIN.split(",")
   .map((v) => v.trim())
   .filter(Boolean);
@@ -28,6 +29,8 @@ const dbConfig = {
 };
 
 let pool;
+let dbReady = false;
+let lastDbError = "";
 
 function requireConfig() {
   const required = ["RDS_HOST", "RDS_USER", "RDS_PASSWORD", "RDS_DATABASE"];
@@ -70,6 +73,31 @@ async function initDatabase() {
       FULLTEXT INDEX idx_name_text (name, text)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
   `);
+
+  dbReady = true;
+  lastDbError = "";
+}
+
+function getPoolOrReply503(res) {
+  if (!pool || !dbReady) {
+    return res.status(503).json({
+      message: "数据库暂不可用，请稍后重试",
+      detail: lastDbError || "数据库正在初始化",
+    });
+  }
+  return pool;
+}
+
+async function connectDatabaseWithRetry() {
+  try {
+    await initDatabase();
+    console.log("数据库连接成功");
+  } catch (error) {
+    dbReady = false;
+    lastDbError = error && error.message ? error.message : "未知错误";
+    console.error(`数据库连接失败，将在 ${DB_RETRY_MS}ms 后重试:`, lastDbError);
+    setTimeout(connectDatabaseWithRetry, DB_RETRY_MS);
+  }
 }
 
 app.use(express.json({ limit: "1mb" }));
@@ -94,22 +122,39 @@ app.use((req, res, next) => {
 
 app.get("/api/health", async (_req, res) => {
   try {
+    if (!pool || !dbReady) {
+      return res.status(503).json({
+        ok: false,
+        dbReady: false,
+        error: lastDbError || "数据库正在初始化",
+        time: Date.now(),
+      });
+    }
+
     await pool.query("SELECT 1");
-    res.json({ ok: true, time: Date.now() });
+    res.json({ ok: true, dbReady: true, time: Date.now() });
   } catch (error) {
-    res.status(500).json({ ok: false, error: "数据库不可用" });
+    dbReady = false;
+    lastDbError = error && error.message ? error.message : "数据库不可用";
+    connectDatabaseWithRetry();
+    res.status(503).json({ ok: false, dbReady: false, error: lastDbError });
   }
 });
 
 app.get("/api/comments", async (req, res) => {
   try {
+    const db = getPoolOrReply503(res);
+    if (!db) {
+      return;
+    }
+
     const keyword = String(req.query.keyword || "").trim();
     const limit = Math.min(200, Math.max(1, Number(req.query.limit || 100)));
 
     let rows;
     if (keyword) {
       const like = `%${keyword}%`;
-      [rows] = await pool.query(
+      [rows] = await db.query(
         `SELECT id, user_id, name, text, likes, created_at
          FROM guestbook_comments
          WHERE name LIKE ? OR text LIKE ?
@@ -118,7 +163,7 @@ app.get("/api/comments", async (req, res) => {
         [like, like, limit]
       );
     } else {
-      [rows] = await pool.query(
+      [rows] = await db.query(
         `SELECT id, user_id, name, text, likes, created_at
          FROM guestbook_comments
          ORDER BY created_at DESC
@@ -145,6 +190,11 @@ app.get("/api/comments", async (req, res) => {
 
 app.post("/api/comments", async (req, res) => {
   try {
+    const db = getPoolOrReply503(res);
+    if (!db) {
+      return;
+    }
+
     const userId = String(req.body.userId || "").trim();
     const name = String(req.body.name || "匿名访客").trim().slice(0, 100);
     const text = String(req.body.text || "").trim();
@@ -159,14 +209,14 @@ app.post("/api/comments", async (req, res) => {
       return res.status(400).json({ message: "留言内容过长（最多2000字）" });
     }
 
-    const [result] = await pool.query(
+    const [result] = await db.query(
       `INSERT INTO guestbook_comments (user_id, name, text, likes)
        VALUES (?, ?, ?, 0)`,
       [userId, name || "匿名访客", text]
     );
 
     const id = String(result.insertId);
-    const [rows] = await pool.query(
+    const [rows] = await db.query(
       `SELECT id, user_id, name, text, likes, created_at
        FROM guestbook_comments
        WHERE id = ?
@@ -195,19 +245,24 @@ app.post("/api/comments", async (req, res) => {
 
 app.post("/api/comments/:id/like", async (req, res) => {
   try {
+    const db = getPoolOrReply503(res);
+    if (!db) {
+      return;
+    }
+
     const id = String(req.params.id || "").trim();
     if (!id) {
       return res.status(400).json({ message: "缺少留言ID" });
     }
 
-    await pool.query(
+    await db.query(
       `UPDATE guestbook_comments
        SET likes = likes + 1
        WHERE id = ?`,
       [id]
     );
 
-    const [rows] = await pool.query(
+    const [rows] = await db.query(
       `SELECT likes FROM guestbook_comments WHERE id = ? LIMIT 1`,
       [id]
     );
@@ -225,6 +280,11 @@ app.post("/api/comments/:id/like", async (req, res) => {
 
 app.delete("/api/comments/:id", async (req, res) => {
   try {
+    const db = getPoolOrReply503(res);
+    if (!db) {
+      return;
+    }
+
     const id = String(req.params.id || "").trim();
     const userId = String(req.body.userId || req.query.userId || "").trim();
 
@@ -232,7 +292,7 @@ app.delete("/api/comments/:id", async (req, res) => {
       return res.status(400).json({ message: "缺少参数" });
     }
 
-    const [result] = await pool.query(
+    const [result] = await db.query(
       `DELETE FROM guestbook_comments
        WHERE id = ? AND user_id = ?`,
       [id, userId]
@@ -262,9 +322,9 @@ if (fs.existsSync(distPath)) {
 
 async function bootstrap() {
   try {
-    await initDatabase();
     app.listen(PORT, HOST, () => {
       console.log(`API服务启动成功: http://${HOST}:${PORT}`);
+      connectDatabaseWithRetry();
     });
   } catch (error) {
     console.error("启动失败:", error.message);
