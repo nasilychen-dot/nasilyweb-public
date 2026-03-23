@@ -1,1 +1,2 @@
-# Intentionally left without exclusions so the full myweb directory can be tracked.
+# Keep local secrets out of version control.
+CubismSdkForWeb-5-r.4/Samples/TypeScript/Demo/.env
