@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>栏目三 — Neuro-Sama</title>
+    <link rel="stylesheet" href="./css/transparent.css">
+    <link rel="stylesheet" href="./css/theme.css">
+    <script src="./Core/live2dcubismcore.js"></script>
+</head>
+<body class="single-page">
+    <div id="floating-container"></div>
+    <div class="cursor-follower" aria-hidden="true"></div>
+
+    <div class="container">
+        <div class="header">
+            <h1 class="main-title">🛠 常用软件</h1>
+        </div>
+
+        <nav class="nav">
+            <ul class="nav-list">
+                <li><a href="index.html">首页</a></li>
+                <li><a href="column1.html">💖 关于 Neuro-Sama</a></li>
+                <li><a href="column2.html">🌈 今日心情</a></li>
+                <li><a href="column3.html">🛠 常用软件</a></li>
+                <li><a href="column4.html">🎮 互动小游戏</a></li>
+                <li><a href="guestbook.html">💬 访客留言</a></li>
+            </ul>
+        </nav>
+
+        <div class="content">
+            <!-- 常用软件（从首页迁移） -->
+            <section id="software" class="card">
+                <div class="card-content">
+                    <div class="link-grid" id="software-links">
+                        <div style="display:flex;gap:8px;align-items:center;">
+                          <a href="https://code.visualstudio.com/" target="_blank" class="platform-btn">VS Code</a>
+                          <button class="fun-btn copy-btn" data-url="https://code.visualstudio.com/">复制链接</button>
+                        </div>
+                        <div style="display:flex;gap:8px;align-items:center;">
+                          <a href="https://www.bilibili.com/" target="_blank" class="platform-btn">哔哩哔哩</a>
+                          <button class="fun-btn copy-btn" data-url="https://www.bilibili.com/">复制链接</button>
+                        </div>
+                        <div style="display:flex;gap:8px;align-items:center;">
+                          <a href="https://store.steampowered.com/about/" target="_blank" class="platform-btn">Steam</a>
+                          <button class="fun-btn copy-btn" data-url="https://store.steampowered.com/about/">复制链接</button>
+                        </div>
+                        <div style="display:flex;gap:8px;align-items:center;">
+                          <a href="https://openweathermap.org/api" target="_blank" class="platform-btn">OpenWeather API</a>
+                          <button class="fun-btn copy-btn" data-url="https://openweathermap.org/api">复制链接</button>
+                        </div>
+                    </div>
+                    <p id="copy-msg" style="text-align:center;margin-top:12px;display:none;color:#00a37a;font-weight:700">已复制到剪贴板！</p>
+                </div>
+            </section>
+        </div>
+
+        <footer class="footer"><p>made by nasily</p></footer>
+    </div>
+
+    <div class="vt-avatar" id="vt-avatar"><img src="./public/2.jpg" alt="nasily" id="avatar-img"><div class="vt-avatar-name">nasily</div></div>
+    <img src="./public/1.jpg" alt="decor" class="vt-decor" id="vt-decor">
+
+    <div id="live2d-container"><canvas id="canvas"></canvas></div>
+
+    <script type="module" src="./src/main.ts"></script>
+    <script src="./js/common.js"></script>
+</body>
+</html>

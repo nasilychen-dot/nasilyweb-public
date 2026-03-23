@@ -1,0 +1,63 @@
+
+> start:ecs
+> npm run build:prod && npm run start:api
+
+
+> build:prod
+> node copy_resources.js && vite build
+
+vite v8.0.0 building client environment for production...
+[2Ktransforming...<script src="./Core/live2dcubismcore.js"> in "/guestbook.html" can't be bundled without type="module" attribute
+<script src="./js/common.js"> in "/guestbook.html" can't be bundled without type="module" attribute
+<script src="./js/guestbook.js"> in "/guestbook.html" can't be bundled without type="module" attribute
+<script src="./Core/live2dcubismcore.js"> in "/index.html" can't be bundled without type="module" attribute
+<script src="./js/common.js"> in "/index.html" can't be bundled without type="module" attribute
+<script src="./Core/live2dcubismcore.js"> in "/column2.html" can't be bundled without type="module" attribute
+<script src="./js/common.js"> in "/column2.html" can't be bundled without type="module" attribute
+<script src="./Core/live2dcubismcore.js"> in "/column3.html" can't be bundled without type="module" attribute
+<script src="./js/common.js"> in "/column3.html" can't be bundled without type="module" attribute
+<script src="./Core/live2dcubismcore.js"> in "/column4.html" can't be bundled without type="module" attribute
+<script src="./js/common.js"> in "/column4.html" can't be bundled without type="module" attribute
+<script src="./Core/live2dcubismcore.js"> in "/column1.html" can't be bundled without type="module" attribute
+<script src="./js/common.js"> in "/column1.html" can't be bundled without type="module" attribute
+
+./public/3.jpg referenced in ./public/3.jpg didn't resolve at build time, it will remain unchanged to be resolved at runtime
+✓ 69 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/column1.html                2.89 kB │ gzip:  1.36 kB
+dist/index.html                  3.31 kB │ gzip:  1.58 kB
+dist/column3.html                3.49 kB │ gzip:  1.18 kB
+dist/guestbook.html              4.08 kB │ gzip:  1.58 kB
+dist/column2.html                4.20 kB │ gzip:  1.37 kB
+dist/column4.html                5.28 kB │ gzip:  1.77 kB
+dist/assets/1-DjvXkpIj.jpg     137.23 kB
+dist/assets/2-CCXytzAw.jpg     204.13 kB
+dist/assets/main-GhKdVhx8.css    9.94 kB │ gzip:  2.91 kB
+dist/assets/main-Cxkglgyc.js   208.64 kB │ gzip: 44.29 kB
+
+✓ built in 208ms
+
+> start:api
+> node server/server.js
+
+node:events:502
+      throw er; // Unhandled 'error' event
+      ^
+
+Error: listen EADDRINUSE: address already in use 0.0.0.0:5000
+    at Server.setupListenHandle [as _listen2] (node:net:1908:16)
+    at listenInCluster (node:net:1965:12)
+    at doListen (node:net:2139:7)
+    at process.processTicksAndRejections (node:internal/process/task_queues:83:21)
+Emitted 'error' event on Server instance at:
+    at emitErrorNT (node:net:1944:8)
+    at process.processTicksAndRejections (node:internal/process/task_queues:82:21) {
+  code: 'EADDRINUSE',
+  errno: -98,
+  syscall: 'listen',
+  address: '0.0.0.0',
+  port: 5000
+}
+
+Node.js v20.20.1

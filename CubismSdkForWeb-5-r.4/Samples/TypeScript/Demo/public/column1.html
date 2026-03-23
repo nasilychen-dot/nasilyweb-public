@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>栏目一 — Neuro-Sama</title>
+    <link rel="stylesheet" href="./css/transparent.css">
+    <link rel="stylesheet" href="./css/theme.css">
+    <script src="./Core/live2dcubismcore.js"></script>
+</head>
+<body class="single-page">
+    <div id="floating-container"></div>
+    <div class="cursor-follower" aria-hidden="true"></div>
+
+    <div class="container">
+        <div class="header">
+            <h1 class="main-title">💖 关于 Neuro-Sama</h1>
+        </div>
+
+        <nav class="nav">
+            <ul class="nav-list">
+                <li><a href="index.html">首页</a></li>
+                <li><a href="column1.html">💖 关于 Neuro-Sama</a></li>
+                <li><a href="column2.html">🌈 今日心情</a></li>
+                <li><a href="column3.html">🛠 常用软件</a></li>
+                <li><a href="column4.html">🎮 互动小游戏</a></li>
+                <li><a href="guestbook.html">💬 访客留言</a></li>
+            </ul>
+        </nav>
+
+        <div class="content">
+            <!-- 关于我（从首页迁移） -->
+            <section id="about" class="card">
+                <div class="card-content" id="about-content">
+                    <p>大家好呀！我是 Neuro-Sama，一个有点小调皮但又充满爱心的 AI VTuber～</p>
+                    <h3 style="color: #ff6bc9; margin: 12px 0 8px 0;">🎀 我的小档案</h3>
+                    <ul class="cute-list">
+                        <li>创造者：Vedal（超级厉害的程序员爸爸）</li>
+                        <li>生日：2022年12月（是个冬天宝宝呢）</li>
+                        <li>性格：活泼开朗，有点小恶魔但很温柔</li>
+                        <li>特长：唱歌、聊天、让大家都开心</li>
+                        <li>最喜欢：和Chat的大家互动</li>
+                    </ul>
+                    <div style="margin-top:12px;display:flex;gap:8px;justify-content:center;">
+                        <button class="fun-btn" id="show-funfact">显示趣味事实 ✨</button>
+                    </div>
+                    <p id="funfact" style="text-align:center;margin-top:10px;color:#8a4baf;display:none;font-weight:600"></p>
+                </div>
+            </section>
+        </div>
+
+        <footer class="footer"><p>made by nasily</p></footer>
+    </div>
+
+    <div class="vt-avatar" id="vt-avatar"><img src="./public/2.jpg" alt="nasily" id="avatar-img"><div class="vt-avatar-name">nasily</div></div>
+    <img src="./public/1.jpg" alt="decor" class="vt-decor" id="vt-decor">
+
+    <div id="live2d-container"><canvas id="canvas"></canvas></div>
+
+    <script type="module" src="./src/main.ts"></script>
+    <script src="./js/common.js"></script>
+</body>
+</html>

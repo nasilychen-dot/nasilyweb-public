@@ -1,5 +1,15 @@
 (function () {
   const USER_KEY = 'guestbook-user-id';
+  const configuredApiBaseRaw =
+    (typeof window !== 'undefined' && window.GUESTBOOK_API_BASE) ||
+    document.querySelector('meta[name="guestbook-api-base"]')?.getAttribute('content') ||
+    '';
+  const configuredApiBase = configuredApiBaseRaw.replace(/\/$/, '');
+  const API_BASE = configuredApiBase;
+
+  function apiUrl(path) {
+    return `${API_BASE}${path}`;
+  }
 
   function getVisitorId() {
     let id = localStorage.getItem(USER_KEY);
@@ -14,31 +24,34 @@
 
   async function fetchCommentsFromDB(keyword) {
     const q = keyword ? `?keyword=${encodeURIComponent(keyword)}` : '';
-    const response = await fetch(`/api/comments${q}`, {
+    const response = await fetch(apiUrl(`/api/comments${q}`), {
       method: 'GET',
       headers: { 'Accept': 'application/json' }
     });
     if (!response.ok) {
-      throw new Error('查询留言失败');
+      const data = await response.json().catch(() => ({}));
+      const detail = data.detail ? `（${data.detail}）` : '';
+      throw new Error((data.message || '查询留言失败') + detail);
     }
     return response.json();
   }
 
   async function postCommentToDB(comment) {
-    const response = await fetch('/api/comments', {
+    const response = await fetch(apiUrl('/api/comments'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(comment)
     });
     if (!response.ok) {
       const data = await response.json().catch(() => ({}));
-      throw new Error(data.message || '发布失败');
+      const detail = data.detail ? `（${data.detail}）` : '';
+      throw new Error((data.message || '发布失败') + detail);
     }
     return response.json();
   }
 
   async function deleteCommentFromDB(id) {
-    const response = await fetch(`/api/comments/${encodeURIComponent(id)}`, {
+    const response = await fetch(apiUrl(`/api/comments/${encodeURIComponent(id)}`), {
       method: 'DELETE',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ userId: currentUserId })
@@ -51,7 +64,7 @@
   }
 
   async function updateLikeToDB(id) {
-    const response = await fetch(`/api/comments/${encodeURIComponent(id)}/like`, {
+    const response = await fetch(apiUrl(`/api/comments/${encodeURIComponent(id)}/like`), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' }
     });
@@ -180,7 +193,7 @@
     } catch (error) {
       const container = document.getElementById('search-results');
       if (container) {
-        container.innerHTML = '<div style="padding:12px;color:#d63384;">留言服务暂不可用，请稍后重试。</div>';
+        container.innerHTML = `<div style="padding:12px;color:#d63384;">${error.message || '留言服务暂不可用，请稍后重试。'}</div>`;
       }
       console.error(error);
     }

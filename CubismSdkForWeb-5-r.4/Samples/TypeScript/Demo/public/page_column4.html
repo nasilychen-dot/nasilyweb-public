@@ -1,0 +1,78 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>æ ç®å â Neuro-Sama</title>
+    <link rel="stylesheet" href="./css/transparent.css">
+    <link rel="stylesheet" href="./css/theme.css">
+    <script src="./Core/live2dcubismcore.js"></script>
+</head>
+<body class="single-page">
+    <div id="floating-container"></div>
+    <div class="cursor-follower" aria-hidden="true"></div>
+
+    <div class="container">
+        <div class="header">
+            <h1 class="main-title">æ ç®å</h1>
+        </div>
+
+        <nav class="nav">
+            <ul class="nav-list">
+                <li><a href="index.html">é¦é¡µ</a></li>
+                <li><a href="column1.html">æ ç®ä¸</a></li>
+                <li><a href="column2.html">æ ç®äº</a></li>
+                <li><a href="column3.html">æ ç®ä¸</a></li>
+                <li><a href="column4.html">æ ç®å</a></li>
+            </ul>
+        </nav>
+
+        <div class="content">
+            <!-- äºå¨å°æ¸¸æï¼ä»é¦é¡µè¿ç§»ï¼ -->
+            <section id="fun" class="card interactive-card">
+                <h2 class="card-title">ð® äºå¨å°æ¸¸æ</h2>
+                <div class="card-content">
+                    <div style="text-align:center; margin-bottom:10px;">éæ©ä½ åæ¬¢çå¨ç©ï¼</div>
+                    <div style="display:flex;gap:10px;justify-content:center;margin-bottom:10px;flex-wrap:wrap;">
+                        <button id="choose-duck" class="fun-btn">éæ©é¸­å­ ð¦</button>
+                        <button id="choose-frog" class="fun-btn">éæ©éè ð¸</button>
+                        <button id="choose-both" class="fun-btn">ä¸¤ä¸ªé½è¦ ð¦ð¸</button>
+                    </div>
+                    <div id="duck-frog-result" class="message-bubble" style="display:block;text-align:center;">å¿«æ¥éæ©ä¸ä¸ªå§ï¼</div>
+
+                    <hr style="margin:12px 0;border:none;border-top:1px dashed rgba(0,0,0,0.06)" />
+
+                    <div style="text-align:center;margin-bottom:8px;">ç¹æ­åºï¼</div>
+                    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:6px;">
+                        <button class="song-btn fun-btn" data-song="never-gonna">Never Gonna Give You Up</button>
+                        <button class="song-btn fun-btn" data-song="senbon">åæ¬æ¡</button>
+                        <button class="song-btn fun-btn" data-song="random">éæºæ­æ²</button>
+                    </div>
+                    <div id="song-response" class="message-bubble" style="display:none;text-align:center;"></div>
+
+                    <div style="margin-top:10px;text-align:center;">
+                        <button id="lucky-number" class="fun-btn">æ½ä¸ªå¹¸è¿æ°å­ ð²</button>
+                        <div id="lucky-result" style="margin-top:8px;color:#8a4baf;"></div>
+                    </div>
+
+                    <div style="margin-top:12px;text-align:center;">
+                        <button id="change-quote" class="fun-btn">æ¢ä¸å¥åºæ´è¯­ ð</button>
+                        <div id="fan-quote" style="margin-top:8px;color:#ff6bc9;font-weight:600;">æ¥ä¸º Neuro çè¨å§ï½</div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <footer class="footer"><p>Made with ð</p></footer>
+    </div>
+
+    <div class="vt-avatar" id="vt-avatar"><img src="./public/2.jpg" alt="nasily" id="avatar-img"><div class="vt-avatar-name">nasily</div></div>
+    <img src="./public/1.jpg" alt="decor" class="vt-decor" id="vt-decor">
+
+    <div id="live2d-container"><canvas id="canvas"></canvas></div>
+
+    <script type="module" src="./src/main.ts"></script>
+    <script src="./js/common.js"></script>
+</body>
+</html>
+

@@ -1,0 +1,68 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neuro-Sama â¡ æ²»æå°å±</title>
+    <link rel="stylesheet" href="./css/transparent.css">
+    <link rel="stylesheet" href="./css/theme.css">
+    <style>
+      /* small safety styles to avoid body scroll in some browsers */
+      html, body { overscroll-behavior-x: none; touch-action: none; }
+    </style>
+    <script src="./Core/live2dcubismcore.js"></script>
+</head>
+<body class="single-page">
+    <!-- é£æµ®è£é¥°å®¹å¨ï¼æ¥èª example.txtï¼ -->
+    <div id="floating-container"></div>
+
+    <!-- é¼ æ è·éç¹æï¼å°åç¹ï¼ -->
+    <div class="cursor-follower" aria-hidden="true"></div>
+
+    <div class="container">
+        <!-- é¡¶é¨æ é¢ -->
+        <div class="header">
+            <h1 class="main-title">Neuro-Sama â¡ æ²»æç©ºé´</h1>
+            <p class="subtitle">Welcome to my cute and cozy corner! ð</p>
+        </div>
+
+        <!-- å¯¼èªæ  -->
+        <nav class="nav">
+            <ul class="nav-list">
+                <li><a href="index.html">é¦é¡µ</a></li>
+                <li><a href="column1.html">æ ç®ä¸</a></li>
+                <li><a href="column2.html">æ ç®äº</a></li>
+                <li><a href="column3.html">æ ç®ä¸</a></li>
+                <li><a href="column4.html">æ ç®å</a></li>
+            </ul>
+        </nav>
+
+        <!-- åå®¹åºåï¼é¦é¡µç®ç­ä»ç»ï¼æ ç®åå®¹å·²æåè³åç¬é¡µé¢ï¼ -->
+        <div class="content">
+            <section class="card" style="display:flex;align-items:center;justify-content:center;">
+                <div class="card-content" style="text-align:center;padding:28px;">
+                    <h2 class="card-title">æ¬¢è¿æ¥å° Neuro-Sama çæ²»æå°å±</h2>
+                    <p style="margin-top:12px;font-size:1.05em;">è¿éæ¯ Neuro çå°è§è½ï¼åæ»¡æ¸©æä¸è¶£å³ãè¯·ä½¿ç¨é¡¶é¨å¯¼èªè®¿é®åæ ç®ä»¥æ¥çæ´å¤åå®¹ã</p>
+                </div>
+            </section>
+        </div>
+
+        <!-- é¡µè -->
+        <footer class="footer">
+            <p>Made with ð for Neuro-Sama and all the lovely fans</p>
+        </footer>
+    </div>
+
+    <!-- Avatar top-left and decor images (user-supplied in ./public/) -->
+    <div class="vt-avatar" id="vt-avatar"><img src="./public/2.jpg" alt="nasily" id="avatar-img"><div class="vt-avatar-name">nasily</div></div>
+    <img src="./public/1.jpg" alt="decor" class="vt-decor" id="vt-decor">
+
+    <!-- Live2D container (canvas element used by SDK) -->
+    <div id="live2d-container"><canvas id="canvas"></canvas></div>
+
+    <!-- Live2D module (app) -->
+    <script type="module" src="./src/main.ts"></script>
+
+    <script src="./js/common.js"></script>
+</body>
+</html>

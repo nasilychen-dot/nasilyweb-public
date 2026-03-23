@@ -5,7 +5,7 @@ export default defineConfig((env: ConfigEnv): UserConfig => {
   const apiProxyTarget = process.env.VITE_API_PROXY_TARGET || 'http://127.0.0.1:5000';
   let common: UserConfig = {
     server: {
-      port: 5173,
+      port: 5000,
       proxy: {
         '/api': {
           target: apiProxyTarget,
@@ -23,7 +23,7 @@ export default defineConfig((env: ConfigEnv): UserConfig => {
       }
     },
     build: {
-      target: 'modules',
+      target: 'es2015',
       assetsDir: 'assets',
       outDir: './dist',
       sourcemap: env.mode == 'development' ? true : false,

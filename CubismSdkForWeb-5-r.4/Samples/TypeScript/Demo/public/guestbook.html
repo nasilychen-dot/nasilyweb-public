@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>访客留言 — Neuro-Sama</title>
+    <link rel="canonical" href="https://www.nasily.cn/guestbook.html">
+    <link rel="stylesheet" href="./css/transparent.css">
+    <link rel="stylesheet" href="./css/theme.css">
+    <script src="./Core/live2dcubismcore.js"></script>
+</head>
+<body class="single-page">
+    <div id="floating-container"></div>
+    <div class="cursor-follower" aria-hidden="true"></div>
+
+    <div class="container">
+        <div class="header">
+            <h1 class="main-title">💌 访客留言区</h1>
+            <p class="subtitle">欢迎来访，留下你的心情吧！</p>
+        </div>
+
+        <nav class="nav">
+            <ul class="nav-list">
+                <li><a href="index.html">首页</a></li>
+                <li><a href="column1.html">💖 关于 Neuro-Sama</a></li>
+                <li><a href="column2.html">🌈 今日心情</a></li>
+                <li><a href="column3.html">🛠 常用软件</a></li>
+                <li><a href="column4.html">🎮 互动小游戏</a></li>
+                <li><a href="guestbook.html">💬 访客留言</a></li>
+            </ul>
+        </nav>
+
+        <div class="content" style="display:flex; flex-direction:column; gap: 18px; margin-top: 10px; height: auto;">
+            <section class="card" style="width:100%; max-width: 960px; margin: 0 auto;">
+                <div class="card-title">留下你的留言</div>
+                <div class="card-content" style="position:relative; display:flex; flex-direction:column; gap: 12px; padding-bottom: 60px;">
+                    <input type="text" id="visitor-name" placeholder="昵称（可选）" style="padding:10px;border-radius:10px;border:1px solid rgba(200,150,200,0.6);outline:none; width:100%;" />
+                    <textarea id="visitor-text" placeholder="请输入留言内容..." rows="4" style="resize:vertical; padding:10px;border-radius:10px;border:1px solid rgba(200,150,200,0.6); outline:none; width:100%;"></textarea>
+                    <div style="display:flex; align-items:center; justify-content:space-between; color:#8a4baf; opacity:0.8;">
+                        <span>仅限删除自己的留言，无法改动他人留言</span>
+                    </div>
+                    <button class="fun-btn" id="submit-comment" style="position:absolute; right:16px; bottom:16px;">发布留言</button>
+                </div>
+            </section>
+
+            <section class="card" style="width:100%; max-width: 960px; margin: 0 auto;">
+                <div class="card-title">查找并点赞他人留言</div>
+                <div class="card-content" style="display:flex; flex-direction:column; gap:10px;">
+                    <div style="display:flex; gap: 10px; flex-wrap:wrap;">
+                        <input type="text" id="search-keyword" placeholder="搜索昵称或内容..." style="flex:1; padding:10px;border-radius:10px;border:1px solid rgba(200,150,200,0.6);outline:none;" />
+                        <button class="fun-btn" id="search-button">查询留言</button>
+                        <button class="fun-btn" id="reset-button" style="background: linear-gradient(135deg, var(--pink), var(--purple));">显示全部</button>
+                    </div>
+                    <div id="search-results" style="display:flex; flex-direction:column; gap:12px; max-height:70vh; overflow:auto;"></div>
+                </div>
+            </section>
+        </div>
+
+        <footer class="footer">made by nasily</footer>
+    </div>
+
+    <div class="vt-avatar" id="vt-avatar"><img src="./public/2.jpg" alt="nasily" id="avatar-img"><div class="vt-avatar-name">nasily</div></div>
+    <img src="./public/1.jpg" alt="decor" class="vt-decor" id="vt-decor">
+
+    <div id="live2d-container"><canvas id="canvas"></canvas></div>
+
+    <script type="module" src="./src/main.ts"></script>
+    <script src="./js/common.js"></script>
+    <script src="./js/guestbook.js"></script>
+</body>
+</html>
