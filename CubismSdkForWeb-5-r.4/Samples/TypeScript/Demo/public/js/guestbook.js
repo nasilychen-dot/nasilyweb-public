@@ -1,6 +1,10 @@
 (function () {
   const API_BASE = '';
 
+  function getSession() {
+    return window.GuestbookSession?.getCurrentSession?.() || null;
+  }
+
   function apiUrl(path) {
     return `${API_BASE}${path}`;
   }
@@ -117,10 +121,10 @@
     footer.appendChild(likeBtn);
 
     // 删除按钮：自己的留言或管理员可以删除
-    if (item.userId === currentUserId || userRole === 'admin') {
+    if (String(item.userId) === String(currentUserId) || userRole === 'admin') {
       const delBtn = document.createElement('button');
       delBtn.className = 'delete-button';
-      delBtn.textContent = item.userId === currentUserId ? '删除' : '删除(管理)';
+      delBtn.textContent = String(item.userId) === String(currentUserId) ? '删除' : '删除(管理)';
       delBtn.onclick = async () => {
         if (!confirm('确定删除此留言吗？')) return;
         try {
@@ -170,7 +174,7 @@
     try {
       const comments = await fetchCommentsFromDB('');
       commentsData = comments;
-      const session = window.GuestbookSession?.getCurrentSession();
+      const session = getSession();
       const currentUserId = session?.userId;
       const userRole = session?.role || 'guest';
       renderCommentList(comments, document.getElementById('search-results'), currentUserId, userRole);
@@ -185,14 +189,14 @@
 
   async function loadMyComments() {
     try {
-      const session = window.GuestbookSession?.getCurrentSession();
+      const session = getSession();
       if (!session || session.role === 'guest') {
         document.getElementById('my-comments-container').innerHTML = '<div class="empty-state">请登录才能查看您的留言</div>';
         return;
       }
 
       const allComments = await fetchCommentsFromDB('');
-      const myComments = allComments.filter(c => c.userId === session.userId);
+      const myComments = allComments.filter(c => String(c.userId) === String(session.userId));
 
       renderCommentList(myComments, document.getElementById('my-comments-container'), session.userId, session.role);
     } catch (error) {
@@ -211,28 +215,54 @@
     loadMyComments();
 
     // 搜索按钮
-    document.getElementById('btn-search').addEventListener('click', async () => {
-      const keyword = document.getElementById('search-keyword').value.trim();
+    const searchInput = document.getElementById('search-keyword');
+    const searchBtn = document.getElementById('btn-search');
+    const resetBtn = document.getElementById('btn-reset');
+    const submitBtn = document.getElementById('btn-submit-comment');
+    const textInput = document.getElementById('comment-text');
+
+    const doSearch = async () => {
+      const keyword = (searchInput?.value || '').trim();
+      if (!keyword) {
+        await loadAllComments();
+        return;
+      }
       try {
         const comments = await fetchCommentsFromDB(keyword);
-        const session = window.GuestbookSession?.getCurrentSession();
+        const session = getSession();
         const currentUserId = session?.userId;
         const userRole = session?.role || 'guest';
         renderCommentList(comments, document.getElementById('search-results'), currentUserId, userRole);
       } catch (error) {
         alert(error.message || '查询失败');
       }
-    });
+    };
+
+    if (searchBtn) {
+      searchBtn.addEventListener('click', doSearch);
+    }
+
+    if (searchInput) {
+      searchInput.addEventListener('keydown', async (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          await doSearch();
+        }
+      });
+    }
 
     // 重置按钮
-    document.getElementById('btn-reset').addEventListener('click', async () => {
-      document.getElementById('search-keyword').value = '';
-      loadAllComments();
-    });
+    if (resetBtn) {
+      resetBtn.addEventListener('click', async () => {
+        if (searchInput) searchInput.value = '';
+        await loadAllComments();
+      });
+    }
 
     // 发表留言按钮
-    document.getElementById('btn-submit-comment').addEventListener('click', async () => {
-      const session = window.GuestbookSession?.getCurrentSession();
+    if (submitBtn) {
+      submitBtn.addEventListener('click', async () => {
+      const session = getSession();
       if (!session || session.role === 'guest') {
         alert('请先登录才能发表留言');
         return;
@@ -247,12 +277,12 @@
       }
 
       try {
-        const btn = document.getElementById('btn-submit-comment');
-        btn.disabled = true;
+        submitBtn.disabled = true;
 
-        const comment = await postCommentToDB({
+        await postCommentToDB({
           userId: session.userId,
           username: session.username,
+          role: session.role,
           name: name || session.username,
           text
         });
@@ -268,15 +298,18 @@
       } catch (error) {
         alert(error.message || '发布失败');
       } finally {
-        btn.disabled = false;
+        submitBtn.disabled = false;
       }
     });
+    }
 
     // 监听字数统计
-    document.getElementById('comment-text').addEventListener('input', (e) => {
-      const count = e.target.value.length;
-      document.getElementById('comment-char-count').textContent = `${count} / 2000`;
-    });
+    if (textInput) {
+      textInput.addEventListener('input', (e) => {
+        const count = e.target.value.length;
+        document.getElementById('comment-char-count').textContent = `${count} / 2000`;
+      });
+    }
 
     // 监听登录/登出事件
     window.addEventListener('guestbook-login', () => {

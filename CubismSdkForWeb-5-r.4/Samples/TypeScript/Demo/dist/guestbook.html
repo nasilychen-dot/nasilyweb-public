@@ -30,18 +30,39 @@
         }
 
         .guestbook-column.left {
-            max-width: 280px;
-            flex: 0 0 280px;
+            min-width: 280px;
+            max-width: 340px;
+            flex: 0 0 320px;
         }
 
         .guestbook-column.center {
             flex: 1;
-            min-width: 400px;
+            min-width: 520px;
         }
 
         .guestbook-column.right {
-            max-width: 360px;
-            flex: 0 0 360px;
+            min-width: 320px;
+            max-width: 460px;
+            flex: 0 0 400px;
+        }
+
+        .guestbook-content-wrap {
+            flex: 1;
+            display: flex;
+            overflow: hidden;
+            position: relative;
+            margin-top: 10px;
+            height: calc(100vh - 96px - 72px);
+            padding: 8px 360px 12px 12px;
+            gap: 10px;
+        }
+
+        /* 留言页专用：缩小并右移 Live2D，避免遮挡右侧查询栏 */
+        body.single-page #live2d-container {
+            width: 320px;
+            height: 430px;
+            right: 12px;
+            bottom: 12px;
         }
 
         /* 登录模块 */
@@ -488,14 +509,37 @@
             border: 1px solid #bee5eb;
         }
 
-        @media (max-width: 1400px) {
+        @media (max-width: 1600px) {
+            .guestbook-content-wrap {
+                padding-right: 320px;
+            }
             .guestbook-column.left {
-                max-width: 240px;
-                flex: 0 0 240px;
+                max-width: 300px;
+                flex: 0 0 280px;
             }
             .guestbook-column.right {
-                max-width: 300px;
-                flex: 0 0 300px;
+                max-width: 380px;
+                flex: 0 0 340px;
+            }
+            .guestbook-column.center {
+                min-width: 420px;
+            }
+        }
+
+        @media (max-width: 1400px) {
+            .guestbook-content-wrap {
+                padding-right: 260px;
+            }
+            .guestbook-column.left {
+                max-width: 280px;
+                flex: 0 0 270px;
+            }
+            .guestbook-column.right {
+                max-width: 360px;
+                flex: 0 0 320px;
+            }
+            .guestbook-column.center {
+                min-width: 420px;
             }
         }
 
@@ -503,9 +547,20 @@
             .guestbook-main-layout {
                 flex-direction: column;
             }
+            .guestbook-content-wrap {
+                padding: 8px 10px 12px 10px;
+                overflow-y: auto;
+            }
+            body.single-page #live2d-container {
+                width: 260px;
+                height: 350px;
+                right: 8px;
+                bottom: 8px;
+            }
             .guestbook-column {
                 max-width: 100% !important;
                 flex: 1 !important;
+                min-width: 0 !important;
             }
         }
     </style>
@@ -533,7 +588,7 @@
             </ul>
         </nav>
 
-        <div class="content" style="flex: 1; display: flex; overflow: hidden; position: relative; margin-top: 10px; height: calc(100vh - 96px - 72px);">
+        <div class="content guestbook-content-wrap">
             <!-- 左侧：登录模块 -->
             <div class="guestbook-column left">
                 <div class="login-module">
