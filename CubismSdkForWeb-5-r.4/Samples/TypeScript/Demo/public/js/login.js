@@ -2,16 +2,56 @@
   const API_BASE = '';
   const SESSION_KEY = 'guestbook-session';
 
+  function clearAllInputs() {
+    const ids = [
+      'login-username',
+      'login-password',
+      'register-username',
+      'register-password',
+      'comment-name',
+      'comment-text',
+      'search-keyword'
+    ];
+    ids.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el && typeof el.value === 'string') {
+        el.value = '';
+      }
+    });
+  }
+
   // 会话管理
   function getCurrentSession() {
-    const stored = localStorage.getItem(SESSION_KEY);
-    return stored ? JSON.parse(stored) : null;
+    const storedInSession = sessionStorage.getItem(SESSION_KEY);
+    if (storedInSession) {
+      try {
+        return JSON.parse(storedInSession);
+      } catch {
+        sessionStorage.removeItem(SESSION_KEY);
+      }
+    }
+
+    // 兼容历史 localStorage，会自动迁移到 sessionStorage
+    const legacy = localStorage.getItem(SESSION_KEY);
+    if (legacy) {
+      try {
+        const parsed = JSON.parse(legacy);
+        sessionStorage.setItem(SESSION_KEY, JSON.stringify(parsed));
+        localStorage.removeItem(SESSION_KEY);
+        return parsed;
+      } catch {
+        localStorage.removeItem(SESSION_KEY);
+      }
+    }
+    return null;
   }
 
   function setCurrentSession(session) {
     if (session) {
-      localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+      sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
+      localStorage.removeItem(SESSION_KEY);
     } else {
+      sessionStorage.removeItem(SESSION_KEY);
       localStorage.removeItem(SESSION_KEY);
     }
   }
@@ -230,12 +270,7 @@
       clearSession();
       updateUIAfterLogout();
       // 清空所有输入框
-      document.getElementById('login-username').value = '';
-      document.getElementById('login-password').value = '';
-      document.getElementById('register-username').value = '';
-      document.getElementById('register-password').value = '';
-      document.getElementById('comment-name').value = '';
-      document.getElementById('comment-text').value = '';
+      clearAllInputs();
     }
   });
 
@@ -274,6 +309,7 @@
     document.getElementById('comment-form-container').style.display = 'none';
     document.getElementById('not-logged-in-hint').style.display = 'block';
     document.getElementById('not-logged-in-hint').innerHTML = '<p>请先登录才能发表留言</p><p style="font-size: 0.85em; opacity: 0.8;">访客无法发表留言，请注册后登录</p>';
+    clearAllInputs();
 
     // 分发自定义事件
     window.dispatchEvent(new CustomEvent('guestbook-logout'));
