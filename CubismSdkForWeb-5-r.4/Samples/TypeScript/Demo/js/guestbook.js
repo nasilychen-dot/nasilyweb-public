@@ -11,7 +11,16 @@
 
   // API 调用
   async function fetchCommentsFromDB(keyword) {
-    const q = keyword ? `?keyword=${encodeURIComponent(keyword)}` : '';
+    const session = getSession();
+    const params = new URLSearchParams();
+    if (keyword) {
+      params.set('keyword', keyword);
+      if (session) {
+        params.set('userId', String(session.userId));
+        params.set('userRole', String(session.role || ''));
+      }
+    }
+    const q = params.toString() ? `?${params.toString()}` : '';
     const response = await fetch(apiUrl(`/api/comments${q}`), {
       method: 'GET',
       headers: { 'Accept': 'application/json' }
@@ -59,11 +68,11 @@
     return true;
   }
 
-  async function updateLikeToDB(id, userId) {
+  async function updateLikeToDB(id, userId, userRole) {
     const response = await fetch(apiUrl(`/api/comments/${encodeURIComponent(id)}/like`), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ userId })
+      body: JSON.stringify({ userId, userRole })
     });
     if (!response.ok) {
       const data = await response.json().catch(() => ({}));
@@ -113,10 +122,18 @@
     const likeBtn = document.createElement('button');
     likeBtn.className = 'like-button';
     likeBtn.textContent = `👍 ${item.likes}`;
+    const canLike = !!getSession();
+    likeBtn.disabled = !canLike;
+    likeBtn.title = canLike ? '点赞' : '请先登录（至少访客）后点赞';
     likeBtn.onclick = async () => {
+      const session = getSession();
+      if (!session) {
+        alert('请先登录（至少访客）后再点赞');
+        return;
+      }
       try {
         likeBtn.disabled = true;
-        const likes = await updateLikeToDB(item.id, currentUserId);
+        const likes = await updateLikeToDB(item.id, session.userId, session.role);
         item.likes = likes;
         likeBtn.textContent = `👍 ${item.likes}`;
       } catch (error) {
@@ -134,10 +151,18 @@
       delBtn.className = 'delete-button';
       delBtn.textContent = String(item.userId) === String(currentUserId) ? '删除' : '删除(管理)';
       delBtn.onclick = async () => {
+        const liveSession = getSession();
+        const canDeleteNow = !!liveSession && (
+          String(item.userId) === String(liveSession.userId) || liveSession.role === 'admin'
+        );
+        if (!canDeleteNow) {
+          alert('当前账号无权删除该留言，请重新登录后重试');
+          return;
+        }
         if (!confirm('确定删除此留言吗？')) return;
         try {
           delBtn.disabled = true;
-          await deleteCommentFromDB(item.id, currentUserId, userRole);
+          await deleteCommentFromDB(item.id, liveSession.userId, liveSession.role);
           // 分发事件，让调用者刷新列表
           window.dispatchEvent(new CustomEvent('comment-deleted', { detail: { commentId: item.id } }));
         } catch (error) {
@@ -177,6 +202,26 @@
 
   // 初始化
   let commentsData = [];
+
+  function updateInteractionState() {
+    const session = getSession();
+    const canUseSearchAndLike = !!session;
+    const searchInput = document.getElementById('search-keyword');
+    const searchBtn = document.getElementById('btn-search');
+    const resetBtn = document.getElementById('btn-reset');
+
+    if (searchInput) {
+      searchInput.disabled = !canUseSearchAndLike;
+      searchInput.placeholder = canUseSearchAndLike
+        ? '搜索用户名或内容...'
+        : '请先登录（至少访客）后使用查找功能';
+      if (!canUseSearchAndLike) {
+        searchInput.value = '';
+      }
+    }
+    if (searchBtn) searchBtn.disabled = !canUseSearchAndLike;
+    if (resetBtn) resetBtn.disabled = !canUseSearchAndLike;
+  }
 
   async function loadAllComments() {
     try {
@@ -230,6 +275,11 @@
     const textInput = document.getElementById('comment-text');
 
     const doSearch = async () => {
+      const session = getSession();
+      if (!session) {
+        alert('请先登录（至少访客）后再使用查找功能');
+        return;
+      }
       const keyword = (searchInput?.value || '').trim();
       if (!keyword) {
         await loadAllComments();
@@ -320,11 +370,17 @@
     }
 
     // 监听登录/登出事件
+    updateInteractionState();
+
     window.addEventListener('guestbook-login', () => {
+      updateInteractionState();
+      loadAllComments();
       loadMyComments();
     });
 
     window.addEventListener('guestbook-logout', () => {
+      updateInteractionState();
+      loadAllComments();
       loadMyComments();
     });
 

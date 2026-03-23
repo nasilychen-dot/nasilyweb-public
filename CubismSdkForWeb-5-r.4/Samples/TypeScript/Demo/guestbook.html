@@ -206,6 +206,33 @@
             background: linear-gradient(135deg, var(--pink-light), white);
         }
 
+        .admin-user-panel {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 107, 201, 0.35);
+            background: rgba(255, 255, 255, 0.85);
+        }
+
+        .admin-user-panel-title {
+            font-size: 0.85em;
+            color: #8a4baf;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .admin-user-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .admin-user-actions .login-form-button,
+        .admin-user-actions .logout-button {
+            margin-top: 0;
+            font-size: 0.8em;
+            padding: 8px;
+        }
+
         /* 留言模块 */
         .comment-form-section {
             background: white;
@@ -611,6 +638,21 @@
                         </div>
                     </div>
                     <button class="logout-button" id="btn-logout">退出登录</button>
+
+                    <div id="admin-user-panel" class="admin-user-panel" style="display: none;">
+                        <div class="admin-user-panel-title">👮 管理员：删除注册用户</div>
+                        <div class="login-form-group">
+                            <label class="login-form-label" for="admin-user-select">选择用户</label>
+                            <select id="admin-user-select" class="login-form-input">
+                                <option value="">请选择用户</option>
+                            </select>
+                            <div id="admin-user-empty" class="login-form-hint" style="display:none; color:#d63384;">暂无可删除用户</div>
+                        </div>
+                        <div class="admin-user-actions">
+                            <button class="logout-button" id="btn-admin-refresh-users" type="button">刷新列表</button>
+                            <button class="login-form-button" id="btn-admin-delete-user" type="button" style="background: linear-gradient(135deg, #ff6b6b, #d63384);">删除用户</button>
+                        </div>
+                    </div>
                 </div>
             </div>
 
