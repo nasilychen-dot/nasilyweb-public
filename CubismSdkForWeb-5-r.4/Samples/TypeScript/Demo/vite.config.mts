@@ -2,12 +2,13 @@ import { defineConfig, UserConfig, ConfigEnv } from 'vite';
 import path from 'path';
 
 export default defineConfig((env: ConfigEnv): UserConfig => {
+  const apiProxyTarget = process.env.VITE_API_PROXY_TARGET || 'http://127.0.0.1:5000';
   let common: UserConfig = {
     server: {
-      port: 5000,
+      port: 5173,
       proxy: {
         '/api': {
-          target: 'http://127.0.0.1:3000',
+          target: apiProxyTarget,
           changeOrigin: true,
         }
       }
