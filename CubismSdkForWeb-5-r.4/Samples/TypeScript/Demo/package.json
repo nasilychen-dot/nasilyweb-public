@@ -3,6 +3,7 @@
   "scripts": {
     "start": "node copy_resources.js && vite --host",
     "start:api": "node server/server.js",
+    "start:prod": "node server/server.js",
     "build:with-api": "node copy_resources.js && vite build && node server/server.js",
     "build": "tsc --noEmit && node copy_resources.js && vite build --mode development",
     "build:prod": "node copy_resources.js && vite build",
@@ -11,6 +12,11 @@
     "lint": "eslint",
     "lint:fix": "eslint --fix",
     "serve": "vite preview --port 5000 --host",
+    "serve:ecs": "vite preview --port 5000 --host 0.0.0.0",
+    "pm2:start": "pm2 start server/ecosystem.config.cjs --env production",
+    "pm2:restart": "pm2 restart nasily-web",
+    "pm2:stop": "pm2 stop nasily-web",
+    "pm2:save": "pm2 save",
     "clean": "rimraf dist"
   },
   "devDependencies": {
@@ -27,7 +33,8 @@
   "dependencies": {
     "dotenv": "^16.4.5",
     "express": "^4.21.2",
-    "mysql2": "^3.11.3"
+    "mysql2": "^3.11.3",
+    "pm2": "^5.4.3"
   },
   "optionalDependencies": {
     "fsevents": "*"

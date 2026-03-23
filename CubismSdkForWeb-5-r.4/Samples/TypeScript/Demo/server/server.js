@@ -6,10 +6,16 @@ const express = require("express");
 const mysql = require("mysql2/promise");
 const dotenv = require("dotenv");
 
-dotenv.config({ path: path.resolve(process.cwd(), ".env") });
+const appRoot = path.resolve(__dirname, "..");
+dotenv.config({ path: path.join(appRoot, ".env") });
 
 const app = express();
 const PORT = Number(process.env.PORT || 3000);
+const HOST = process.env.HOST || "0.0.0.0";
+const ALLOWED_ORIGIN = process.env.ALLOWED_ORIGIN || "*";
+const allowedOrigins = ALLOWED_ORIGIN.split(",")
+  .map((v) => v.trim())
+  .filter(Boolean);
 
 const dbConfig = {
   host: process.env.RDS_HOST,
@@ -67,6 +73,24 @@ async function initDatabase() {
 }
 
 app.use(express.json({ limit: "1mb" }));
+app.use((req, res, next) => {
+  const requestOrigin = req.headers.origin;
+  const allowAnyOrigin = allowedOrigins.includes("*");
+
+  if (allowAnyOrigin) {
+    res.header("Access-Control-Allow-Origin", "*");
+  } else if (requestOrigin && allowedOrigins.includes(requestOrigin)) {
+    res.header("Access-Control-Allow-Origin", requestOrigin);
+    res.header("Vary", "Origin");
+  }
+  res.header("Access-Control-Allow-Methods", "GET,POST,DELETE,OPTIONS");
+  res.header("Access-Control-Allow-Headers", "Content-Type,Authorization");
+
+  if (req.method === "OPTIONS") {
+    return res.sendStatus(204);
+  }
+  next();
+});
 
 app.get("/api/health", async (_req, res) => {
   try {
@@ -225,7 +249,7 @@ app.delete("/api/comments/:id", async (req, res) => {
   }
 });
 
-const distPath = path.resolve(process.cwd(), "dist");
+const distPath = path.join(appRoot, "dist");
 if (fs.existsSync(distPath)) {
   app.use(express.static(distPath));
   app.get("*", (req, res, next) => {
@@ -239,8 +263,8 @@ if (fs.existsSync(distPath)) {
 async function bootstrap() {
   try {
     await initDatabase();
-    app.listen(PORT, () => {
-      console.log(`API服务启动成功: http://0.0.0.0:${PORT}`);
+    app.listen(PORT, HOST, () => {
+      console.log(`API服务启动成功: http://${HOST}:${PORT}`);
     });
   } catch (error) {
     console.error("启动失败:", error.message);

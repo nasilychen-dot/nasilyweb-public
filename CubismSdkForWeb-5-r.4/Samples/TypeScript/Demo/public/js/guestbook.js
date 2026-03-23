@@ -1,5 +1,22 @@
 (function () {
   const USER_KEY = 'guestbook-user-id';
+  const configuredApiBaseRaw =
+    (typeof window !== 'undefined' && window.GUESTBOOK_API_BASE) ||
+    document.querySelector('meta[name="guestbook-api-base"]')?.getAttribute('content') ||
+    '';
+  const configuredApiBase = configuredApiBaseRaw.replace(/\/$/, '');
+  const autoApiBase =
+    !configuredApiBase &&
+    typeof window !== 'undefined' &&
+    window.location &&
+    window.location.port === '5000'
+      ? `${window.location.protocol}//${window.location.hostname}:3000`
+      : '';
+  const API_BASE = configuredApiBase || autoApiBase;
+
+  function apiUrl(path) {
+    return `${API_BASE}${path}`;
+  }
 
   function getVisitorId() {
     let id = localStorage.getItem(USER_KEY);
@@ -14,7 +31,7 @@
 
   async function fetchCommentsFromDB(keyword) {
     const q = keyword ? `?keyword=${encodeURIComponent(keyword)}` : '';
-    const response = await fetch(`/api/comments${q}`, {
+    const response = await fetch(apiUrl(`/api/comments${q}`), {
       method: 'GET',
       headers: { 'Accept': 'application/json' }
     });
@@ -25,7 +42,7 @@
   }
 
   async function postCommentToDB(comment) {
-    const response = await fetch('/api/comments', {
+    const response = await fetch(apiUrl('/api/comments'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(comment)
@@ -38,7 +55,7 @@
   }
 
   async function deleteCommentFromDB(id) {
-    const response = await fetch(`/api/comments/${encodeURIComponent(id)}`, {
+    const response = await fetch(apiUrl(`/api/comments/${encodeURIComponent(id)}`), {
       method: 'DELETE',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ userId: currentUserId })
@@ -51,7 +68,7 @@
   }
 
   async function updateLikeToDB(id) {
-    const response = await fetch(`/api/comments/${encodeURIComponent(id)}/like`, {
+    const response = await fetch(apiUrl(`/api/comments/${encodeURIComponent(id)}/like`), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' }
     });
