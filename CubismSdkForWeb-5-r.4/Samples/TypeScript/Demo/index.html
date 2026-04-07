@@ -9,6 +9,14 @@
     <meta name="author" content="nasily">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://www.nasily.cn/">
+        <script>
+            (function () {
+                const sessionRaw = sessionStorage.getItem('guestbook-session') || localStorage.getItem('guestbook-session');
+                if (!sessionRaw) {
+                    window.location.replace('./guestbook.html');
+                }
+            })();
+        </script>
     <link rel="stylesheet" href="./css/transparent.css">
     <link rel="stylesheet" href="./css/theme.css">
     <style>
