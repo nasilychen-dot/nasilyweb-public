@@ -978,6 +978,10 @@ app.delete("/api/admin/users/:targetUserId", async (req, res) => {
 
 const distPath = path.join(appRoot, "dist");
 if (fs.existsSync(distPath)) {
+  app.get("/", (req, res) => {
+    res.sendFile(path.join(distPath, "guestbook.html"));
+  });
+
   // 兼容旧页面中的 /public/* 资源路径（例如 /public/Resources/...）
   // 映射到 dist 根目录下的同名文件，避免 Live2D 资源 404。
   app.use("/public", express.static(distPath));
