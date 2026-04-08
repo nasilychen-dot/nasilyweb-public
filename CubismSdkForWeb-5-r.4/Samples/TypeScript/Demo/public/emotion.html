@@ -51,6 +51,38 @@
             font-size: 13px;
             margin-top: 8px;
         }
+
+        .neon-glow {
+            color: #fff;
+            text-shadow:
+                0 0 5px #0ff,
+                0 0 10px #0ff,
+                0 0 20px #0ff,
+                0 0 40px #00eaff,
+                0 0 70px #00aaff;
+            animation: neonPulse 1.8s infinite alternate;
+        }
+
+        @keyframes neonPulse {
+            0% {
+                text-shadow: 0 0 2px #0ff, 0 0 6px #0ff, 0 0 12px #0ff, 0 0 25px #00ccff, 0 0 40px #0088ff;
+            }
+            100% {
+                text-shadow: 0 0 8px #0ff, 0 0 18px #0ff, 0 0 35px #0ff, 0 0 60px #00ccff, 0 0 90px #0066ff;
+            }
+        }
+
+        .song-station .fun-btn {
+            white-space: normal;
+            overflow-wrap: anywhere;
+            line-height: 1.3;
+            min-height: 44px;
+        }
+
+        .song-station .neon-glow {
+            display: inline-block;
+            max-width: 100%;
+        }
         @media (max-width: 980px) {
             .emotion-layout {
                 grid-template-columns: 1fr;
@@ -132,19 +164,19 @@
             <!-- 点歌台（右侧） -->
             <section id="song-station" class="card song-station">
                 <div class="card-content">
-                    <h3 style="color:#6bcaff;margin-bottom:8px;">🎵 点歌台</h3>
+                    <h3 class="neon-glow" style="margin-bottom:8px;">🎵 点歌台</h3>
                     <div class="song-box song-box-small">
-                        <button class="fun-btn" id="btn-random-song" type="button">随机点歌</button>
+                        <button class="fun-btn neon-glow" id="btn-random-song" type="button">随机点歌</button>
                         <div class="song-comment">零帧起手</div>
                     </div>
 
                     <div class="song-box song-box-large">
                         <div class="song-grid">
-                            <button class="fun-btn song-specific-btn" data-file="dxl" type="button">ソラゴト</button>
-                            <button class="fun-btn song-specific-btn" data-file="ysj" type="button">シリウスの心臓</button>
-                            <button class="fun-btn song-specific-btn" data-file="cy" type="button">妄想感傷代償連盟</button>
-                            <button class="fun-btn song-specific-btn" data-file="sd" type="button">神のまにまに 随神之侧</button>
-                            <button class="fun-btn song-specific-btn" data-file="cx" type="button">描き続けた君へ</button>
+                            <button class="fun-btn song-specific-btn neon-glow" data-file="dxl" type="button">ソラゴト</button>
+                            <button class="fun-btn song-specific-btn neon-glow" data-file="ysj" type="button">シリウスの心臓</button>
+                            <button class="fun-btn song-specific-btn neon-glow" data-file="cy" type="button">妄想感傷代償連盟</button>
+                            <button class="fun-btn song-specific-btn neon-glow" data-file="sd" type="button">神のまにまに 随神之侧</button>
+                            <button class="fun-btn song-specific-btn neon-glow" data-file="cx" type="button">描き続けた君へ</button>
                         </div>
                     </div>
                     <div id="song-response" class="message-bubble" style="display:none;margin-top:8px;"></div>
