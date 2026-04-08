@@ -110,11 +110,25 @@
         }
 
         .brand {
-            color: #fff;
-            font-weight: 800;
-            letter-spacing: 0.5px;
-            font-size: 34px;
+            color: #f8f9fa;
+            font-weight: 900;
+            letter-spacing: 1.2px;
+            font-size: 46px;
             text-align: left;
+            text-shadow: 0 0 5px #ff4db8, 0 0 14px #ff4db8, 0 0 28px rgba(255, 77, 184, 0.8);
+            animation: pulseBreathing 1.4s infinite alternate;
+            line-height: 1;
+        }
+
+        @keyframes pulseBreathing {
+            from {
+                text-shadow: 0 0 4px #ff4db8, 0 0 10px #ff4db8, 0 0 20px rgba(255, 77, 184, 0.65);
+                transform: translateZ(0) scale(0.99);
+            }
+            to {
+                text-shadow: 0 0 8px #ff4db8, 0 0 18px #ff4db8, 0 0 34px rgba(255, 77, 184, 0.92);
+                transform: translateZ(0) scale(1.015);
+            }
         }
 
         .welcome-badge {
@@ -135,6 +149,20 @@
             max-width: 560px;
             line-height: 1.85;
             font-size: 19px;
+        }
+
+        .poetic-line {
+            position: absolute;
+            left: 30px;
+            right: 30px;
+            bottom: 20px;
+            color: rgba(255, 255, 255, 0.94);
+            font-size: 14px;
+            line-height: 1.6;
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.24);
+            z-index: 6;
+            pointer-events: none;
+            letter-spacing: 0.8px;
         }
 
         .characters-stage {
@@ -644,6 +672,8 @@
                     欢迎来到我的个人主页。愿你在这里放松心情、发现有趣内容，也欢迎你留下属于自己的足迹。
                 </p>
             </div>
+
+            <div class="poetic-line">樱吹雪舞 鹤唳长空 松涛共语 竹影同风</div>
 
             <div class="characters-stage" id="characters-stage">
                 <div class="character char-cloud" id="char-cloud">
