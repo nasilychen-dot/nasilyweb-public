@@ -69,6 +69,55 @@
     // helper safeBind
     function safeBind(el, event, handler){ try{ if(!el) return; var bound = (el.dataset && el.dataset._bound) ? el.dataset._bound.split(',') : []; if(bound.indexOf(event) !== -1) return; el.addEventListener(event, handler); bound.push(event); if(el.dataset) el.dataset._bound = bound.join(','); }catch(e){ console.warn('safeBind failed', e); } }
 
+    // robust copy helper for apps page
+    async function copyText(text) {
+      if (!text) return false;
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+          return true;
+        }
+      } catch (e) {
+        console.warn('clipboard api failed', e);
+      }
+
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        ta.style.pointerEvents = 'none';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        return !!ok;
+      } catch (e) {
+        console.warn('execCommand copy failed', e);
+        return false;
+      }
+    }
+
+    (function initCopyButtons() {
+      const copyBtns = document.querySelectorAll('.copy-btn');
+      const copyMsg = document.getElementById('copy-msg');
+      if (!copyBtns.length) return;
+
+      copyBtns.forEach(function(btn) {
+        safeBind(btn, 'click', async function() {
+          const url = this.getAttribute('data-url') || '';
+          const ok = await copyText(url);
+          if (copyMsg) {
+            copyMsg.textContent = ok ? '已复制到剪贴板！' : '复制失败，请手动复制链接。';
+            copyMsg.style.display = 'block';
+            copyMsg.style.color = ok ? '#00a37a' : '#c54848';
+            setTimeout(function() { copyMsg.style.display = 'none'; }, 1600);
+          }
+        });
+      });
+    })();
+
     // Smooth navigation: intercept top-nav clicks, fade out then navigate
     try {
       const navLinks = document.querySelectorAll('.nav-list a');
@@ -147,7 +196,10 @@
         const songBtns = document.querySelectorAll('.song-btn');
         const songResponse = document.getElementById('song-response');
         const songsMap = { 'never-gonna':'Never Gonna Give You Up', 'bad-apple':'Bad Apple!!', 'senbon':'千本桜', 'yoru':'夜に駆ける', 'random':'随机歌曲' };
-        songBtns.forEach(function(btn){ safeBind(btn, 'click', function(){ var key = this.getAttribute('data-song'); var title = songsMap[key] || '随机歌曲'; if(songResponse) { songResponse.textContent = '收到点歌：' + title + '！我会尽力献唱～ 🎤'; songResponse.style.display = 'block'; setTimeout(function(){ songResponse.style.display = 'none'; }, 3000); } }); });
+        function playSongByName(_songKey, _songTitle) {
+          // Audio playback hook intentionally left empty until user-provided files are ready.
+        }
+        songBtns.forEach(function(btn){ safeBind(btn, 'click', function(){ var key = this.getAttribute('data-song'); var title = songsMap[key] || '随机歌曲'; playSongByName(key, title); if(songResponse) { songResponse.textContent = '已选择歌曲：' + title + '（音频待接入）'; songResponse.style.display = 'block'; setTimeout(function(){ songResponse.style.display = 'none'; }, 2200); } }); });
 
         const luckyBtn = document.getElementById('lucky-number');
         const luckyResult = document.getElementById('lucky-result');
