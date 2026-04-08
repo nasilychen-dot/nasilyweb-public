@@ -139,6 +139,10 @@
     setCurrentSession(null);
   }
 
+  function redirectAfterLogin() {
+    window.location.href = './index.html';
+  }
+
   // 显示消息
   function showMessage(element, message, type = 'info', duration = 0) {
     if (!element) return;
@@ -277,6 +281,7 @@
       // 登录成功清空输入框
       document.getElementById('login-username').value = '';
       document.getElementById('login-password').value = '';
+      redirectAfterLogin();
     } catch (error) {
       console.error(error);
       alert('登录失败：' + (error.message || '网络错误'));
@@ -333,6 +338,7 @@
       // 登录成功清空输入框
       document.getElementById('login-username').value = '';
       document.getElementById('login-password').value = '';
+      redirectAfterLogin();
     } catch (error) {
       console.error(error);
       alert('登录失败：' + (error.message || '网络错误'));
@@ -355,6 +361,7 @@
     // 清空输入框
     document.getElementById('login-username').value = '';
     document.getElementById('login-password').value = '';
+    redirectAfterLogin();
   });
 
   // 退出登录

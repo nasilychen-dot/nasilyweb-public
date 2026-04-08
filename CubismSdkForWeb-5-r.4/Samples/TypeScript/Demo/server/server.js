@@ -979,7 +979,7 @@ app.delete("/api/admin/users/:targetUserId", async (req, res) => {
 const distPath = path.join(appRoot, "dist");
 if (fs.existsSync(distPath)) {
   app.get("/", (req, res) => {
-    res.sendFile(path.join(distPath, "notes.html"));
+    res.sendFile(path.join(distPath, "loginin.html"));
   });
 
   // 兼容旧页面中的 /public/* 资源路径（例如 /public/Resources/...）

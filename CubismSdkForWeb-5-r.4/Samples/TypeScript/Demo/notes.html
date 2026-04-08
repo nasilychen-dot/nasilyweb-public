@@ -1,1388 +1,240 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>欢迎来到 - nasily.cn</title>
+    <title>访客留言 - nasily.cn</title>
     <link rel="canonical" href="https://www.nasily.cn/notes.html">
     <link rel="stylesheet" href="./css/transparent.css">
     <link rel="stylesheet" href="./css/theme.css">
     <style>
-        :root {
-            --rose: #ff8fbd;
-            --lavender: #b58cff;
-            --ink: #5b5678;
-            --ink-soft: #8e87aa;
-            --panel: #fff8fd;
-            --line: #f2d7ea;
-        }
-
-        * {
-            box-sizing: border-box;
-        }
-
-        html,
-        body {
-            width: 100%;
-            height: 100%;
-            margin: 0;
-            overflow: hidden;
-            font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
-        }
-
         body {
             background-image: url('./public/3.jpg');
             background-size: cover;
-            background-position: center center;
+            background-position: center;
             background-repeat: no-repeat;
-            color: var(--ink);
-            position: relative;
+            min-height: 100vh;
+            margin: 0;
         }
-
-        body::before {
-            content: "";
-            position: fixed;
-            inset: 0;
-            background-image:
-                radial-gradient(circle at 20% 80%, rgba(255, 182, 230, 0.18) 0%, transparent 50%),
-                radial-gradient(circle at 80% 20%, rgba(166, 227, 255, 0.18) 0%, transparent 50%);
-            z-index: 0;
+        .page-wrap {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 16px;
         }
-
-        .bubble-layer {
-            position: fixed;
-            inset: 0;
-            pointer-events: none;
-            z-index: 1;
-            overflow: hidden;
-        }
-
-        .bubble {
-            position: absolute;
-            border-radius: 50%;
-            background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.8), rgba(255, 182, 230, 0.35));
-            border: 1px solid rgba(255, 255, 255, 0.35);
-            box-shadow: 0 6px 16px rgba(255, 173, 220, 0.22);
-            animation: bubbleFloat linear infinite;
-        }
-
-        @keyframes bubbleFloat {
-            from {
-                transform: translateY(12vh) scale(0.9);
-                opacity: 0;
-            }
-            10% {
-                opacity: 0.7;
-            }
-            90% {
-                opacity: 0.6;
-            }
-            to {
-                transform: translateY(-120vh) scale(1.1);
-                opacity: 0;
-            }
-        }
-
-        .auth-shell {
-            position: relative;
-            z-index: 2;
-            width: 100vw;
-            height: 100vh;
+        .guestbook-layout {
             display: grid;
-            grid-template-columns: 1.1fr 0.9fr;
-            background: rgba(255, 255, 255, 0.5);
-            backdrop-filter: blur(8px);
+            grid-template-columns: 320px 1fr 1fr;
+            gap: 16px;
+            margin-top: 16px;
         }
-
-        .visual-panel {
-            position: relative;
-            overflow: hidden;
-            background: linear-gradient(150deg, rgba(255, 191, 220, 0.85) 0%, rgba(199, 184, 255, 0.85) 55%, rgba(159, 216, 255, 0.85) 100%);
+        .gb-card {
+            background: rgba(255, 255, 255, 0.86);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            border-radius: 14px;
+            padding: 14px;
+            backdrop-filter: blur(5px);
+            box-shadow: 0 8px 22px rgba(111, 80, 152, 0.12);
         }
-
-        .hero-copy {
-            position: absolute;
-            top: 0;
-            left: 0;
-            transform: translate(26px, 24px) scale(0.94);
-            transform-origin: top left;
-            z-index: 5;
+        .gb-title {
+            margin: 0 0 10px 0;
+            color: #5f4c86;
+            font-size: 18px;
         }
-
-        .brand {
-            color: #fff;
-            font-weight: 800;
-            letter-spacing: 0.5px;
-            font-size: 34px;
-            text-align: left;
-        }
-
-        .welcome-badge {
-            margin-top: 12px;
-            width: fit-content;
-            padding: 9px 16px;
-            font-size: 15px;
-            color: #fff;
-            background: rgba(255, 255, 255, 0.2);
-            border: 1px solid rgba(255, 255, 255, 0.45);
-            border-radius: 999px;
-            backdrop-filter: blur(8px);
-        }
-
-        .welcome-copy {
-            margin-top: 14px;
-            color: rgba(255, 255, 255, 0.95);
-            max-width: 560px;
-            line-height: 1.85;
-            font-size: 19px;
-        }
-
-        .characters-stage {
-            position: absolute;
-            left: 50%;
-            top: 54%;
-            width: 640px;
-            height: 430px;
-            transform: translate(-50%, -50%);
-            z-index: 4;
-            pointer-events: none;
-        }
-
-        .character {
-            position: absolute;
-            transform-origin: bottom center;
-            will-change: transform;
-        }
-
-        .char-purple {
-            left: 70px;
-            bottom: 0;
-            width: 180px;
-            height: 400px;
-            background: #b388ff;
-            border-radius: 10px 10px 0 0;
-        }
-
-        .char-black {
-            left: 240px;
-            bottom: 0;
-            width: 120px;
-            height: 310px;
-            background: #5c4b8a;
-            border-radius: 8px 8px 0 0;
-        }
-
-        .char-pink {
-            left: 0;
-            bottom: 0;
-            width: 240px;
-            height: 200px;
-            background: #ffb7d5;
-            border-radius: 120px 120px 0 0;
-        }
-
-        .char-yellow {
-            left: 310px;
-            bottom: 0;
-            width: 140px;
-            height: 230px;
-            background: #ffd98e;
-            border-radius: 70px 70px 0 0;
-        }
-
-        .char-cloud {
-            --cloud-x: 0px;
-            --cloud-y: 0px;
-            left: 482px;
-            top: 4px;
-            width: 134px;
-            height: 82px;
-            background: #c9f7e5;
-            border-radius: 999px;
-            z-index: 8;
-            transform: translate(var(--cloud-x), var(--cloud-y));
-        }
-
-        .char-cloud::before,
-        .char-cloud::after {
-            content: "";
-            position: absolute;
-            border-radius: 50%;
-            background: #c9f7e5;
-            z-index: 1;
-        }
-
-        .char-cloud::before {
-            width: 64px;
-            height: 64px;
-            left: 44px;
-            top: -32px;
-        }
-
-        .char-cloud::after {
-            width: 46px;
-            height: 46px;
-            right: 10px;
-            top: -16px;
-        }
-
-        .char-cloud .nub {
-            position: absolute;
-            width: 52px;
-            height: 52px;
-            left: 14px;
-            top: -22px;
-            border-radius: 50%;
-            background: #c9f7e5;
-            z-index: 1;
-        }
-
-        .face {
-            position: absolute;
-            display: flex;
-            align-items: center;
-            gap: 26px;
-            will-change: transform;
-        }
-
-        .face.purple {
-            left: 45px;
-            top: 40px;
-            gap: 32px;
-        }
-
-        .face.black {
-            left: 26px;
-            top: 32px;
-            gap: 24px;
-        }
-
-        .face.pink {
-            left: 82px;
-            top: 90px;
-            gap: 32px;
-        }
-
-        .face.yellow {
-            left: 52px;
-            top: 40px;
-            gap: 24px;
-        }
-
-        .face.cloud {
-            left: 40px;
-            top: 24px;
-            gap: 20px;
-            z-index: 3;
-        }
-
-        .eye {
-            width: 18px;
-            height: 18px;
-            border-radius: 50%;
-            background: #fff;
-            display: grid;
-            place-items: center;
-        }
-
-        .eyeball {
-            width: 18px;
-            height: 18px;
-            border-radius: 50%;
-            background: #fff;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            overflow: hidden;
-            will-change: height;
-        }
-
-        .eyeball-pupil {
-            width: 7px;
-            height: 7px;
-            border-radius: 50%;
-            background: #4d3c69;
-            will-change: transform;
-        }
-
-        .pupil {
-            width: 7px;
-            height: 7px;
-            border-radius: 50%;
-            background: #4d3c69;
-            will-change: transform;
-        }
-
-        .dot-eye {
-            width: 12px;
-            height: 12px;
-            border-radius: 50%;
-            background: #5b4578;
-            will-change: transform;
-        }
-
-        .blush {
-            position: absolute;
-            width: 18px;
-            height: 10px;
-            border-radius: 999px;
-            background: rgba(255, 122, 173, 0.4);
-        }
-
-        .blush.left {
-            left: -20px;
-            top: 28px;
-        }
-
-        .blush.right {
-            left: 76px;
-            top: 28px;
-        }
-
-        .char-yellow .blush {
-            width: 16px;
-            height: 9px;
-            background: rgba(255, 150, 130, 0.34);
-        }
-
-        .char-yellow .blush.left {
-            left: -26px;
-        }
-
-        .char-yellow .blush.right {
-            left: 50px;
-        }
-
-        .mouth {
-            position: absolute;
-            width: 30px;
-            height: 3px;
-            border-radius: 999px;
-            background: #5e7e79;
-            left: 52px;
-            top: 52px;
-            z-index: 3;
-        }
-
-        .yellow-mouth {
-            position: absolute;
-            left: 40px;
-            top: 88px;
-            width: 80px;
-            height: 4px;
-            border-radius: 999px;
-            background: #5b4578;
-            will-change: transform;
-        }
-
-        .form-panel {
-            position: relative;
-            background: var(--panel);
-            display: flex;
-            flex-direction: column;
-            justify-content: flex-start;
-            gap: 12px;
-            padding: 248px 38px 28px;
-            overflow: hidden;
-        }
-
-        .top-right-widgets {
-            position: absolute;
-            top: 20px;
-            right: 22px;
-            width: 320px;
-            z-index: 6;
-        }
-
-        .top-right-widgets .weather-card {
-            position: static;
-            top: auto;
-            right: auto;
-            z-index: auto;
+        .gb-row { margin-bottom: 10px; }
+        .gb-row:last-child { margin-bottom: 0; }
+        .gb-input, .gb-textarea {
             width: 100%;
-            min-width: 240px;
-        }
-
-        .panel-title {
-            margin: 0;
-            color: var(--ink);
-            font-size: 30px;
-            line-height: 1.25;
-            letter-spacing: -0.02em;
-        }
-
-        .panel-subtitle {
-            margin: 0;
-            color: var(--ink-soft);
-            line-height: 1.6;
-            font-size: 14px;
-        }
-
-        .switch-row {
-            margin-top: 8px;
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 8px;
-            padding: 4px;
-            border-radius: 12px;
-            background: #f8ecf5;
-            border: 1px solid #efd7e8;
-        }
-
-        .switch-btn {
-            border: none;
-            border-radius: 9px;
-            background: transparent;
-            color: #7f7597;
-            font-size: 14px;
-            font-weight: 700;
+            box-sizing: border-box;
+            border: 1px solid #e5d6f3;
+            border-radius: 10px;
             padding: 10px;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-
-        .switch-btn.active {
-            background: #fff;
-            color: #5e567a;
-            box-shadow: 0 4px 12px rgba(193, 158, 219, 0.25);
-        }
-
-        .form-card {
-            margin-top: 8px;
-            border: 1px solid var(--line);
-            background: #fff;
-            border-radius: 16px;
-            padding: 18px;
-        }
-
-        .form-view {
-            display: none;
-        }
-
-        .form-view.active {
-            display: block;
-        }
-
-        .field {
-            margin-bottom: 12px;
-        }
-
-        .field label {
-            display: block;
-            margin-bottom: 6px;
-            font-size: 13px;
-            color: #6c668a;
-            font-weight: 600;
-        }
-
-        .field input {
-            width: 100%;
-            height: 44px;
-            border-radius: 10px;
-            border: 1px solid var(--line);
-            padding: 0 12px;
-            outline: none;
             font-size: 14px;
-            color: #3f3a5a;
-            transition: all 0.2s;
+            background: #fff;
         }
-
-        .field input:focus {
-            border-color: #c084fc;
-            box-shadow: 0 0 0 3px rgba(192, 132, 252, 0.18);
+        .gb-textarea {
+            min-height: 110px;
+            resize: vertical;
         }
-
-        input[type="password"]::-ms-reveal,
-        input[type="password"]::-ms-clear {
-            display: none;
-        }
-
-        input[type="password"]::-webkit-credentials-auto-fill-button,
-        input[type="password"]::-webkit-contacts-auto-fill-button {
-            visibility: hidden;
-            display: none !important;
-            pointer-events: none;
-            position: absolute;
-            right: 0;
-        }
-
-        .password-wrap {
-            display: grid;
-            grid-template-columns: 1fr auto;
-            gap: 8px;
-            align-items: center;
-        }
-
-        .password-wrap input {
-            padding-right: 12px;
-        }
-
-        .password-toggle {
-            width: 40px;
-            height: 44px;
-            border: none;
-            background: transparent;
-            color: #8b79a8;
-            cursor: pointer;
-            border-radius: 10px;
-            font-size: 16px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: color 0.2s, background 0.2s;
-            padding: 0;
-        }
-
-        .password-toggle:hover {
-            background: rgba(181, 140, 255, 0.12);
-            color: #6e5f8d;
-        }
-
-        .password-toggle svg {
-            width: 16px;
-            height: 16px;
-            stroke: currentColor;
-            fill: none;
-            stroke-width: 1.9;
-            stroke-linecap: round;
-            stroke-linejoin: round;
-        }
-
-        .hint {
-            font-size: 12px;
-            color: #978db3;
-            margin-top: -4px;
-            margin-bottom: 10px;
-        }
-
-        .btn-row {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-            margin-top: 12px;
-        }
-
-        .btn {
+        .gb-btn {
             border: none;
             border-radius: 10px;
-            height: 44px;
+            padding: 9px 14px;
             font-size: 14px;
-            font-weight: 700;
+            cursor: pointer;
+            background: linear-gradient(135deg, #c58fff, #ff9bc7);
             color: #fff;
-            cursor: pointer;
-            transition: transform 0.2s, filter 0.2s;
         }
-
-        .btn:hover {
-            transform: translateY(-1px);
-            filter: brightness(1.02);
+        .gb-btn.secondary {
+            background: #ece4f6;
+            color: #56417a;
         }
-
-        .btn.user {
-            background: linear-gradient(135deg, #ff95bf 0%, #bb91ff 100%);
-        }
-
-        .btn.admin {
-            background: linear-gradient(135deg, #7ac8ff 0%, #8f7cff 100%);
-        }
-
-        .btn.register {
-            width: 100%;
-            background: linear-gradient(135deg, #ff8fbd 0%, #b58cff 100%);
-        }
-
-        .msg {
-            margin-top: 10px;
-            min-height: 20px;
+        .gb-actions { display: flex; gap: 8px; }
+        .session-note {
             font-size: 13px;
-            color: #7f779b;
+            color: #5e4a81;
+            line-height: 1.6;
         }
-
-        .msg.error {
-            color: #d63384;
+        .empty-state {
+            color: #6d5892;
+            text-align: center;
+            padding: 20px 10px;
+            border: 1px dashed #dcc8ef;
+            border-radius: 10px;
+            background: rgba(255,255,255,0.7);
         }
-
-        .msg.success {
-            color: #2f9e73;
+        .comment-card {
+            border: 1px solid #eadbf7;
+            border-radius: 12px;
+            padding: 10px;
+            margin-bottom: 10px;
+            background: #fff;
         }
-
-        @media (max-width: 1200px) {
-            .auth-shell {
-                grid-template-columns: 1fr;
-            }
-
-            .form-panel {
-                padding-top: 22px;
-            }
-
-            .top-right-widgets {
-                position: static;
-                width: 100%;
-                margin-bottom: 8px;
-            }
-
-            .characters-stage {
-                top: 58%;
-                transform: translate(-50%, -50%) scale(0.88);
-            }
-
-            .hero-copy {
-                transform: translate(20px, 18px) scale(0.9);
-            }
+        .comment-header { display:flex; justify-content:space-between; gap:8px; }
+        .comment-author { color:#5b3f86; font-weight:700; }
+        .comment-username { color:#8c76ad; margin-left:6px; font-size:12px; }
+        .comment-time { color:#8c7ba8; font-size:12px; white-space:nowrap; }
+        .comment-text { margin-top:8px; color:#4e3c6f; white-space:pre-wrap; }
+        .comment-footer { margin-top:8px; display:flex; gap:8px; }
+        .like-button, .delete-button {
+            border: 1px solid #dcc8ef;
+            border-radius: 8px;
+            background: #f8f2ff;
+            color: #5b3f86;
+            padding: 5px 10px;
+            cursor: pointer;
+        }
+        .top-nav .nav-list li a[href="notes.html"] { font-weight: 700; }
+        @media (max-width: 1100px) {
+            .guestbook-layout { grid-template-columns: 1fr; }
         }
     </style>
 </head>
 <body class="single-page">
-    <div class="bubble-layer" id="bubble-layer"></div>
+    <div id="floating-container"></div>
+    <div class="cursor-follower" aria-hidden="true"></div>
 
-    <main class="auth-shell">
-        <section class="visual-panel">
-            <div class="hero-copy">
-                <div class="brand">nasily.neuro</div>
-                <div class="welcome-badge">欢迎回家</div>
-                <p class="welcome-copy">
-                    欢迎来到 nasily.neuro。愿你在这里放松心情、发现有趣内容，也欢迎你留下属于自己的足迹。
-                </p>
-            </div>
+    <div class="container page-wrap">
+        <div class="header">
+            <h1 class="main-title">Neuro-Sama ♡ 治愈空间</h1>
+            <p class="subtitle">访客留言页</p>
+        </div>
 
-            <div class="characters-stage" id="characters-stage">
-                <div class="character char-cloud" id="char-cloud">
-                    <div class="nub"></div>
-                    <div class="face cloud" id="face-cloud">
-                        <div class="dot-eye" data-max="4"></div>
-                        <div class="dot-eye" data-max="4"></div>
-                    </div>
-                    <div class="mouth"></div>
+        <nav class="nav top-nav">
+            <ul class="nav-list">
+                <li><a href="index.html">首页</a></li>
+                <li><a href="about.html">💖 关于 Neuro-Sama</a></li>
+                <li><a href="emotion.html">🌈 今日心情</a></li>
+                <li><a href="apps.html">🛠 常用软件</a></li>
+                <li><a href="games.html">🎮 互动小游戏</a></li>
+                <li><a href="notes.html">💬 访客留言</a></li>
+            </ul>
+        </nav>
+
+        <div class="guestbook-layout">
+            <section class="gb-card">
+                <h2 class="gb-title">当前会话</h2>
+                <div class="gb-row session-note" id="session-state">正在检测登录状态...</div>
+                <div class="gb-actions">
+                    <a class="gb-btn secondary" href="loginin.html" style="text-decoration:none;display:inline-block;">去登录/注册</a>
+                    <button class="gb-btn secondary" id="btn-logout" type="button">退出登录</button>
                 </div>
-
-                <div class="character char-purple" id="char-purple">
-                    <div class="face purple" id="face-purple">
-                        <div class="eyeball"><div class="eyeball-pupil" data-max-distance="5"></div></div>
-                        <div class="eyeball"><div class="eyeball-pupil" data-max-distance="5"></div></div>
-                    </div>
+                <div class="gb-row" style="margin-top:12px;">
+                    <h3 class="gb-title" style="font-size:16px;">我的留言</h3>
+                    <div id="my-comments-container"></div>
                 </div>
+            </section>
 
-                <div class="character char-black" id="char-black">
-                    <div class="face black" id="face-black">
-                        <div class="eyeball" style="width:16px;height:16px;"><div class="eyeball-pupil" style="width:6px;height:6px;" data-max-distance="4"></div></div>
-                        <div class="eyeball" style="width:16px;height:16px;"><div class="eyeball-pupil" style="width:6px;height:6px;" data-max-distance="4"></div></div>
-                    </div>
+            <section class="gb-card" id="comment-form-section">
+                <h2 class="gb-title">发表留言</h2>
+                <div class="gb-row">
+                    <input class="gb-input" id="comment-name" type="text" maxlength="100" placeholder="显示名（可选）">
                 </div>
-
-                <div class="character char-pink" id="char-pink">
-                    <div class="face pink" id="face-pink">
-                        <div class="dot-eye" data-max="5"></div>
-                        <div class="dot-eye" data-max="5"></div>
-                        <div class="blush left"></div>
-                        <div class="blush right"></div>
-                    </div>
+                <div class="gb-row">
+                    <textarea class="gb-textarea" id="comment-text" maxlength="2000" placeholder="写下你的留言..."></textarea>
                 </div>
-
-                <div class="character char-yellow" id="char-yellow">
-                    <div class="face yellow" id="face-yellow">
-                        <div class="dot-eye" data-max="5"></div>
-                        <div class="dot-eye" data-max="5"></div>
-                        <div class="blush left"></div>
-                        <div class="blush right"></div>
-                    </div>
-                    <div class="yellow-mouth" id="yellow-mouth"></div>
+                <div class="gb-row session-note" id="comment-char-count">0 / 2000</div>
+                <div class="gb-actions">
+                    <button class="gb-btn" id="btn-submit-comment" type="button">发布留言</button>
                 </div>
-            </div>
-        </section>
+                <div class="gb-row session-note" id="publish-hint"></div>
+            </section>
 
-        <section class="form-panel">
-            <div class="top-right-widgets">
-                <div class="weather-card">
-                    <div class="weather-header">
-                        <span class="city">上海</span>
-                        <span class="update-time" id="weather-time">更新中</span>
-                    </div>
-                    <div class="weather-main">
-                        <span class="weather-icon" id="weather-icon">☁</span>
-                        <span class="temperature" id="weather-temp">--°C</span>
-                    </div>
-                    <div class="weather-desc">
-                        <span id="weather-desc">加载中...</span>
-                        <span>风速 <span id="weather-wind">-- km/h</span></span>
-                    </div>
+            <section class="gb-card">
+                <h2 class="gb-title">查找留言</h2>
+                <div class="gb-row">
+                    <input class="gb-input" id="search-keyword" type="text" placeholder="搜索用户名或内容...">
                 </div>
-            </div>
-
-            <h1 class="panel-title">注册 / 登录</h1>
-            <p class="panel-subtitle">使用已有账户登录，或先注册一个新账户。</p>
-
-            <div class="switch-row">
-                <button class="switch-btn active" data-view="login">登录</button>
-                <button class="switch-btn" data-view="register">注册</button>
-            </div>
-
-            <div class="form-card">
-                <div class="form-view active" id="view-login">
-                    <div class="field">
-                        <label for="login-username">用户名</label>
-                        <input id="login-username" type="text" maxlength="10" placeholder="10字以内纯英文">
-                    </div>
-                    <div class="field">
-                        <label for="login-password">密码</label>
-                        <div class="password-wrap">
-                            <input id="login-password" type="password" maxlength="4" placeholder="4位数字密码">
-                            <button class="password-toggle" id="toggle-login-password" type="button" aria-label="切换密码显示"></button>
-                        </div>
-                    </div>
-                    <div class="btn-row">
-                        <button class="btn user" id="btn-user-login" type="button">用户登录</button>
-                        <button class="btn admin" id="btn-admin-login" type="button">管理员登录</button>
-                    </div>
+                <div class="gb-actions">
+                    <button class="gb-btn" id="btn-search" type="button">查询</button>
+                    <button class="gb-btn secondary" id="btn-reset" type="button">重置</button>
                 </div>
-
-                <div class="form-view" id="view-register">
-                    <div class="field">
-                        <label for="register-username">用户名</label>
-                        <input id="register-username" type="text" maxlength="10" placeholder="10字以内纯英文">
-                    </div>
-                    <div class="field">
-                        <label for="register-password">密码</label>
-                        <div class="password-wrap">
-                            <input id="register-password" type="password" maxlength="4" placeholder="4位纯数字">
-                            <button class="password-toggle" id="toggle-register-password" type="button" aria-label="切换密码显示"></button>
-                        </div>
-                    </div>
-                    <button class="btn register" id="btn-register-submit" type="button">注册新账户</button>
+                <div class="gb-row" style="margin-top:12px;">
+                    <div id="search-results"></div>
                 </div>
+            </section>
+        </div>
 
-                <div class="msg" id="auth-msg"></div>
-            </div>
-        </section>
-    </main>
+        <footer class="footer">
+            <p>made by nasily</p>
+        </footer>
+    </div>
 
+    <div class="vt-avatar" id="vt-avatar"><img src="./public/2.jpg" alt="nasily" id="avatar-img"><div class="vt-avatar-name">nasily</div></div>
+    <img src="./public/1.jpg" alt="decor" class="vt-decor" id="vt-decor">
+    <div id="live2d-container"><canvas id="canvas"></canvas></div>
+
+    <script src="./Core/live2dcubismcore.js"></script>
+    <script type="module" src="./src/main.ts"></script>
+    <script src="./js/common.js"></script>
     <script>
-        (function () {
-            const API_BASE = '';
-            const SESSION_KEY = 'guestbook-session';
-            const msgEl = document.getElementById('auth-msg');
-            const stage = document.getElementById('characters-stage');
-            const cloud = document.getElementById('char-cloud');
-            const cloudFace = document.getElementById('face-cloud');
-            const purple = document.getElementById('char-purple');
-            const black = document.getElementById('char-black');
-            const pink = document.getElementById('char-pink');
-            const yellow = document.getElementById('char-yellow');
-            const bubbleLayer = document.getElementById('bubble-layer');
-
-            const loginUsernameInput = document.getElementById('login-username');
-            const registerUsernameInput = document.getElementById('register-username');
-            const loginPasswordInput = document.getElementById('login-password');
-            const registerPasswordInput = document.getElementById('register-password');
-            const loginPasswordToggle = document.getElementById('toggle-login-password');
-            const registerPasswordToggle = document.getElementById('toggle-register-password');
-
-            const yellowMouth = document.getElementById('yellow-mouth');
-
-            const eyeNodes = Array.from(document.querySelectorAll('.pupil, .dot-eye, .eyeball-pupil')).map((node) => {
-                const face = node.closest('.face');
-                const anchor = node.classList.contains('pupil') ? node.parentElement : node;
-                return {
-                    node,
-                    face,
-                    anchor,
-                    max: Number(node.getAttribute('data-max') || node.getAttribute('data-max-distance') || '4')
-                };
-            }).filter((item) => item.face && item.anchor);
-
-            let mouseX = window.innerWidth / 2;
-            let mouseY = window.innerHeight / 2;
-            let cloudCurrentX = 0;
-            let cloudCurrentY = 0;
-            let showLoginPassword = false;
-            let showRegisterPassword = false;
-            let typingUntil = 0;
-            let isLooking = false;
-            let lookingTimer = null;
-            let purplePeekTimer = null;
-            let purplePeekBackTimer = null;
-            let purpleBlinkTimer = null;
-            let blackBlinkTimer = null;
-            const usernameLookTriggered = {
-                login: false,
-                register: false
-            };
-
-            let mintFloatY = 0;
-            const mintFloatStart = performance.now();
-            let lastModeKey = 'idle';
-
-            const anim = {
-                purpleSkew: 0,
-                blackSkew: 0,
-                pinkSkew: 0,
-                yellowSkew: 0,
-                purpleX: 0,
-                blackX: 0,
-                purpleHeight: parseFloat(getComputedStyle(purple).height) || 360,
-                purpleFaceX: 0,
-                purpleFaceY: 0,
-                blackFaceX: 0,
-                blackFaceY: 0,
-                pinkFaceX: 0,
-                pinkFaceY: 0,
-                yellowFaceX: 0,
-                yellowFaceY: 0,
-                cloudFaceX: 0,
-                cloudFaceY: 0,
-                yellowMouthX: 0,
-                yellowMouthY: 0,
-                mintX: 0,
-                mintFaceX: 0,
-                mintFaceY: 0,
-                pinkLiftX: 0,
-                pinkLiftY: 0,
-                yellowLiftX: 0,
-                yellowLiftY: 0
-            };
-
-            function lerp(curr, target, speed) {
-                return curr + (target - curr) * speed;
-            }
-
-            function clamp(v, min, max) {
-                return Math.max(min, Math.min(max, v));
-            }
-
-            function calcPos(el) {
-                const rect = el.getBoundingClientRect();
-                const cx = rect.left + rect.width / 2;
-                const cy = rect.top + rect.height / 3;
-                const dx = mouseX - cx;
-                const dy = mouseY - cy;
-                return {
-                    faceX: clamp(dx / 20, -15, 15),
-                    faceY: clamp(dy / 30, -10, 10),
-                    bodySkew: clamp(-dx / 120, -6, 6)
-                };
-            }
-
-            function clearPeekTimers() {
-                if (purplePeekTimer) {
-                    clearTimeout(purplePeekTimer);
-                    purplePeekTimer = null;
-                }
-                if (purplePeekBackTimer) {
-                    clearTimeout(purplePeekBackTimer);
-                    purplePeekBackTimer = null;
-                }
-            }
-
-            function runPupilTween(nodes, x, y) {
-                nodes.forEach((p) => {
-                    p.style.transform = `translate(${x}px, ${y}px)`;
-                });
-            }
-
-            function applyLookAtEachOther() {
-                anim.purpleFaceX = 10;
-                anim.purpleFaceY = 25;
-                anim.blackFaceX = 6;
-                anim.blackFaceY = -20;
-                runPupilTween(purple.querySelectorAll('.eyeball-pupil'), 3, 4);
-                runPupilTween(black.querySelectorAll('.eyeball-pupil'), 0, -4);
-            }
-
-            function applyPurpleBlackRepoBehavior(mode, purplePos, blackPos) {
-                if (!mode.isShowingPassword) {
-                    if (mode.isTyping || mode.isHidingPassword) {
-                        anim.purpleSkew = purplePos.bodySkew - 12;
-                        anim.purpleX = 40;
-                        anim.purpleHeight = 440;
-                    } else {
-                        anim.purpleSkew = purplePos.bodySkew;
-                        anim.purpleX = 0;
-                        anim.purpleHeight = 400;
-                    }
-
-                    if (isLooking) {
-                        anim.blackSkew = blackPos.bodySkew * 1.5 + 10;
-                        anim.blackX = 20;
-                    } else if (mode.isTyping || mode.isHidingPassword) {
-                        anim.blackSkew = blackPos.bodySkew * 1.5;
-                        anim.blackX = 0;
-                    } else {
-                        anim.blackSkew = blackPos.bodySkew;
-                        anim.blackX = 0;
-                    }
-
-                    if (!isLooking) {
-                        const purpleFaceX = purplePos.faceX >= 0 ? Math.min(25, purplePos.faceX * 1.5) : purplePos.faceX;
-                        anim.purpleFaceX = purpleFaceX;
-                        anim.purpleFaceY = purplePos.faceY;
-                        anim.blackFaceX = blackPos.faceX;
-                        anim.blackFaceY = blackPos.faceY;
-                    }
-                }
-            }
-
-            function applyHidingPassword() {
-                anim.purpleFaceX = 10;
-                anim.purpleFaceY = 25;
-                anim.mintX = 0;
-                anim.mintFaceX = 0;
-                anim.mintFaceY = 0;
-            }
-
-            function applyShowPassword() {
-                anim.purpleSkew = 0;
-                anim.blackSkew = 0;
-                anim.pinkSkew = 0;
-                anim.yellowSkew = 0;
-                anim.purpleX = 0;
-                anim.blackX = 0;
-                anim.purpleHeight = 400;
-
-                anim.purpleFaceX = -25;
-                anim.purpleFaceY = -7;
-                anim.blackFaceX = -16;
-                anim.blackFaceY = -6;
-                anim.pinkFaceX = -32;
-                anim.pinkFaceY = -5;
-                anim.yellowFaceX = -32;
-                anim.yellowFaceY = -5;
-                anim.mintX = 0;
-                anim.mintFaceX = -10;
-                anim.mintFaceY = -6;
-                anim.yellowMouthX = -30;
-                anim.yellowMouthY = 0;
-                anim.pinkLiftX = 2;
-                anim.pinkLiftY = -2;
-                anim.yellowLiftX = -2;
-                anim.yellowLiftY = -2;
-
-                runPupilTween(purple.querySelectorAll('.eyeball-pupil'), -4, -4);
-                runPupilTween(black.querySelectorAll('.eyeball-pupil'), -4, -4);
-                runPupilTween(pink.querySelectorAll('.pupil, .dot-eye'), -5, -4);
-                runPupilTween(yellow.querySelectorAll('.pupil, .dot-eye'), -5, -4);
-                runPupilTween(cloud.querySelectorAll('.dot-eye'), -4, -3);
-            }
-
-            function schedulePurplePeek() {
-                clearPeekTimers();
-                const loop = () => {
-                    purplePeekTimer = setTimeout(() => {
-                        runPupilTween(purple.querySelectorAll('.eyeball-pupil'), 4, 5);
-                        anim.purpleFaceX = -25;
-                        anim.purpleFaceY = -7;
-                        purplePeekBackTimer = setTimeout(() => {
-                            runPupilTween(purple.querySelectorAll('.eyeball-pupil'), -4, -4);
-                            loop();
-                        }, 800);
-                    }, Math.random() * 3000 + 2000);
-                };
-                loop();
-            }
-
-            function scheduleBlink(selector, defaultHeight, holder) {
-                const eyes = document.querySelectorAll(selector);
-                if (!eyes.length) return null;
-                const blink = () => {
-                    holder.id = setTimeout(() => {
-                        eyes.forEach((eye) => {
-                            eye.style.height = '2px';
-                        });
-                        setTimeout(() => {
-                            eyes.forEach((eye) => {
-                                eye.style.height = `${defaultHeight}px`;
-                            });
-                            blink();
-                        }, 150);
-                    }, Math.random() * 4000 + 3000);
-                };
-                blink();
-                return holder;
-            }
-
-            function setMsg(text, type) {
-                msgEl.textContent = text || '';
-                msgEl.className = 'msg' + (type ? ' ' + type : '');
-            }
-
-            function toSession(payload) {
-                sessionStorage.setItem(SESSION_KEY, JSON.stringify(payload));
-                localStorage.removeItem(SESSION_KEY);
-            }
-
-            function validateUsername(username) {
-                if (!username) return '请输入用户名';
-                if (username.length > 10) return '用户名不能超过10个字符';
-                if (!/^[a-zA-Z]+$/.test(username)) return '用户名必须为10字以内纯英文';
-                return '';
-            }
-
-            function validatePassword(password) {
-                if (!password) return '请输入密码';
-                if (!/^\d{4}$/.test(password)) return '密码必须为4位数字';
-                return '';
-            }
-
-            function markTypingFocus(triggerLookAt) {
-                if (triggerLookAt) {
-                    const now = performance.now();
-                    typingUntil = now + 850;
-                }
-                const mode = getModelMode();
-                if (triggerLookAt && !mode.isShowingPassword) {
-                    isLooking = true;
-                    applyLookAtEachOther();
-                    if (lookingTimer) clearTimeout(lookingTimer);
-                    lookingTimer = setTimeout(() => {
-                        isLooking = false;
-                    }, 800);
-                }
-            }
-
-            function handleUsernameInput(inputEl, key) {
-                const value = (inputEl.value || '').trim();
-
-                if (value.length === 0) {
-                    usernameLookTriggered[key] = false;
-                    typingUntil = 0;
-                    markTypingFocus(false);
-                    return;
-                }
-
-                if (!usernameLookTriggered[key]) {
-                    usernameLookTriggered[key] = true;
-                    markTypingFocus(true);
-                }
-            }
-
-            function syncPasswordVisibility(inputEl, btnEl, isShown) {
-                inputEl.type = isShown ? 'text' : 'password';
-                btnEl.innerHTML = isShown
-                    ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"></path><circle cx="12" cy="12" r="3.2"></circle></svg>'
-                    : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18"></path><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"></path><path d="M9.9 5.5A11.3 11.3 0 0 1 12 5c6.5 0 10 7 10 7a17.8 17.8 0 0 1-3.5 4.5"></path><path d="M6.1 6.1A17 17 0 0 0 2 12s3.5 7 10 7c1.5 0 2.9-.4 4.1-.9"></path></svg>';
-            }
-
-            function getModelMode() {
-                const loginActive = document.getElementById('view-login').classList.contains('active');
-                const activePwdInput = loginActive ? loginPasswordInput : registerPasswordInput;
-                const activeShown = loginActive ? showLoginPassword : showRegisterPassword;
-                const pwdLen = (activePwdInput.value || '').trim().length;
-
-                return {
-                    isShowingPassword: activeShown,
-                    isHidingPassword: pwdLen > 0 && !activeShown,
-                    isTyping: performance.now() < typingUntil
-                };
-            }
-
-            async function doLogin(loginType) {
-                const username = loginUsernameInput.value.trim();
-                const password = loginPasswordInput.value.trim();
-                const userErr = validateUsername(username);
-                if (userErr) return setMsg(userErr, 'error');
-                const pwdErr = validatePassword(password);
-                if (pwdErr) return setMsg(pwdErr, 'error');
-
-                setMsg('正在登录...', '');
-                try {
-                    const response = await fetch(`${API_BASE}/api/auth/login`, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ username, password, isGuest: false, loginType })
-                    });
-                    const data = await response.json().catch(() => ({}));
-                    if (!response.ok) {
-                        setMsg(data.detail || data.message || '登录失败', 'error');
-                        return;
-                    }
-                    if (loginType === 'admin' && data.role !== 'admin') {
-                        setMsg('该账号不是管理员，请改用“用户登录”', 'error');
-                        return;
-                    }
-                    if (loginType === 'user' && data.role !== 'user') {
-                        setMsg('管理员账号请使用“管理员登录”', 'error');
-                        return;
-                    }
-
-                    toSession({ userId: data.userId, username: data.username, role: data.role });
-                    setMsg('登录成功，正在跳转首页...', 'success');
-                    setTimeout(() => {
-                        window.location.href = './index.html';
-                    }, 420);
-                } catch (error) {
-                    setMsg('登录失败：' + (error.message || '网络错误'), 'error');
-                }
-            }
-
-            async function doRegister() {
-                const username = registerUsernameInput.value.trim();
-                const password = registerPasswordInput.value.trim();
-                const userErr = validateUsername(username);
-                if (userErr) return setMsg(userErr, 'error');
-                const pwdErr = validatePassword(password);
-                if (pwdErr) return setMsg(pwdErr, 'error');
-
-                setMsg('正在注册...', '');
-                try {
-                    const response = await fetch(`${API_BASE}/api/auth/register`, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ username, password })
-                    });
-                    const data = await response.json().catch(() => ({}));
-                    if (!response.ok) {
-                        setMsg(data.detail || data.message || '注册失败', 'error');
-                        return;
-                    }
-
-                    setMsg('注册成功，请切换到登录继续', 'success');
-                    document.querySelector('.switch-btn[data-view="login"]').click();
-                    loginUsernameInput.value = username;
-                    loginPasswordInput.value = '';
-                } catch (error) {
-                    setMsg('注册失败：' + (error.message || '网络错误'), 'error');
-                }
-            }
-
-            function initBubbleBackground() {
-                if (!bubbleLayer) return;
-                for (let i = 0; i < 18; i += 1) {
-                    const b = document.createElement('div');
-                    b.className = 'bubble';
-                    const size = Math.round(Math.random() * 24 + 12);
-                    b.style.width = `${size}px`;
-                    b.style.height = `${size}px`;
-                    b.style.left = `${Math.random() * 100}%`;
-                    b.style.bottom = `${-Math.random() * 100}px`;
-                    b.style.animationDuration = `${Math.random() * 10 + 13}s`;
-                    b.style.animationDelay = `${Math.random() * 8}s`;
-                    bubbleLayer.appendChild(b);
-                }
-            }
-
-            function mapWeatherCode(code) {
-                if ([0].includes(code)) return '晴朗';
-                if ([1, 2, 3].includes(code)) return '多云';
-                if ([45, 48].includes(code)) return '有雾';
-                if ([51, 53, 55, 56, 57].includes(code)) return '毛毛雨';
-                if ([61, 63, 65, 66, 67].includes(code)) return '降雨';
-                if ([71, 73, 75, 77].includes(code)) return '降雪';
-                if ([80, 81, 82].includes(code)) return '阵雨';
-                if ([95, 96, 99].includes(code)) return '雷暴';
-                return '未知';
-            }
-
-            async function initWeather() {
-                const tempEl = document.getElementById('weather-temp');
-                const descEl = document.getElementById('weather-desc');
-                const windEl = document.getElementById('weather-wind');
-                const timeEl = document.getElementById('weather-time');
-                const iconEl = document.getElementById('weather-icon');
-
-                try {
-                    const res = await fetch('https://api.open-meteo.com/v1/forecast?latitude=31.23&longitude=121.47&current=temperature_2m,weather_code,wind_speed_10m&timezone=auto');
-                    const data = await res.json();
-                    const current = data && data.current ? data.current : null;
-                    if (!current) throw new Error('empty weather');
-
-                    const code = Number(current.weather_code);
-                    const weatherText = mapWeatherCode(code);
-                    const weatherIcon = code === 0 ? '☀' : ([1, 2, 3].includes(code) ? '⛅' : ([61, 63, 65, 66, 67, 80, 81, 82].includes(code) ? '🌧' : ([71, 73, 75, 77].includes(code) ? '❄' : '☁')));
-
-                    tempEl.textContent = `${Math.round(current.temperature_2m)}°C`;
-                    descEl.textContent = weatherText;
-                    windEl.textContent = `${Math.round(current.wind_speed_10m)} km/h`;
-                    iconEl.textContent = weatherIcon;
-                    timeEl.textContent = `更新 ${new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })}`;
-                } catch (_e) {
-                    descEl.textContent = '天气暂不可用';
-                    tempEl.textContent = '--°C';
-                    windEl.textContent = '-- km/h';
-                    iconEl.textContent = '☁';
-                    timeEl.textContent = '更新失败';
-                }
-            }
-
-            function animateScene() {
-                const mode = getModelMode();
-                const stageRect = stage.getBoundingClientRect();
-                const cloudBaseCenterX = stageRect.left + cloud.offsetLeft + cloud.offsetWidth / 2;
-                const cloudBaseCenterY = stageRect.top + cloud.offsetTop + cloud.offsetHeight / 2;
-
-                const modeKey = mode.isShowingPassword ? 'showing' : (mode.isHidingPassword ? 'hiding' : 'idle');
-                if (modeKey !== lastModeKey) {
-                    if (modeKey === 'showing') {
-                        applyShowPassword();
-                        schedulePurplePeek();
-                    } else if (modeKey === 'hiding') {
-                        clearPeekTimers();
-                        applyHidingPassword();
-                    } else {
-                        clearPeekTimers();
-                    }
-                    lastModeKey = modeKey;
-                }
-
-                const t = performance.now();
-                mintFloatY = Math.sin((t - mintFloatStart) / 1300) * -10;
-
-                let virtualX = mouseX;
-                let virtualY = mouseY;
-                if (mode.isShowingPassword) {
-                    virtualX = stageRect.left + 58;
-                    virtualY = stageRect.top + 40;
-                } else if (mode.isHidingPassword) {
-                    virtualX = cloudBaseCenterX;
-                    virtualY = cloudBaseCenterY;
-                }
-
-                if (!mode.isShowingPassword) {
-                    eyeNodes.forEach((item) => {
-                        if (isLooking && item.node.classList.contains('eyeball-pupil')) return;
-                        const faceRect = item.face.getBoundingClientRect();
-                        const ex = faceRect.left + item.anchor.offsetLeft + item.anchor.offsetWidth / 2;
-                        const ey = faceRect.top + item.anchor.offsetTop + item.anchor.offsetHeight / 2;
-                        const vx = virtualX - ex;
-                        const vy = virtualY - ey;
-                        const angle = Math.atan2(vy, vx);
-                        const dist = Math.min(Math.hypot(vx, vy), item.max);
-                        item.node.style.transform = `translate(${Math.cos(angle) * dist}px, ${Math.sin(angle) * dist}px)`;
-                    });
-
-                    const purplePos = calcPos(purple);
-                    const blackPos = calcPos(black);
-                    const pinkPos = calcPos(pink);
-                    const yellowPos = calcPos(yellow);
-                    const cloudPos = calcPos(cloud);
-
-                    applyPurpleBlackRepoBehavior(mode, purplePos, blackPos);
-
-                    anim.pinkSkew = pinkPos.bodySkew;
-                    anim.yellowSkew = yellowPos.bodySkew;
-
-                    anim.pinkFaceX = pinkPos.faceX;
-                    anim.pinkFaceY = pinkPos.faceY;
-                    anim.yellowFaceX = yellowPos.faceX;
-                    anim.yellowFaceY = yellowPos.faceY;
-                    anim.yellowMouthX = yellowPos.faceX;
-                    anim.yellowMouthY = yellowPos.faceY;
-                    anim.mintX = cloudPos.faceX * 0.45;
-                    anim.mintFaceX = cloudPos.faceX * 0.9;
-                    anim.mintFaceY = cloudPos.faceY * 0.7;
-                    anim.pinkLiftX = 0;
-                    anim.pinkLiftY = 0;
-                    anim.yellowLiftX = 0;
-                    anim.yellowLiftY = 0;
-                }
-
-                let targetX;
-                let targetY;
-                if (mode.isShowingPassword) {
-                    targetX = -8;
-                    targetY = -4;
-                } else if (mode.isHidingPassword) {
-                    targetX = Math.max(-10, Math.min(10, (mouseX - cloudBaseCenterX) / 30));
-                    targetY = Math.max(-7, Math.min(7, (mouseY - cloudBaseCenterY) / 34));
-                } else {
-                    targetX = Math.max(-12, Math.min(12, (mouseX - cloudBaseCenterX) / 24));
-                    targetY = Math.max(-8, Math.min(8, (mouseY - cloudBaseCenterY) / 28));
-                }
-
-                cloudCurrentX += (targetX - cloudCurrentX) * 0.14;
-                cloudCurrentY += (targetY - cloudCurrentY) * 0.12;
-                const smoothFast = mode.isShowingPassword ? 0.24 : 0.18;
-                const smoothMid = 0.16;
-
-                anim.cloudFaceX = lerp(anim.cloudFaceX, mode.isShowingPassword ? -8 : (mode.isHidingPassword ? 2 : anim.mintFaceX), smoothFast);
-                anim.cloudFaceY = lerp(anim.cloudFaceY, mode.isShowingPassword ? -4 : (mode.isHidingPassword ? 0 : anim.mintFaceY), smoothFast);
-
-                const purpleTx = lerp(parseFloat(purple.dataset.tx || '0'), anim.purpleX, smoothMid);
-                const blackTx = lerp(parseFloat(black.dataset.tx || '0'), anim.blackX, smoothMid);
-                const purpleSk = lerp(parseFloat(purple.dataset.sk || '0'), anim.purpleSkew, smoothFast);
-                const blackSk = lerp(parseFloat(black.dataset.sk || '0'), anim.blackSkew, smoothFast);
-                const pinkSk = lerp(parseFloat(pink.dataset.sk || '0'), anim.pinkSkew, smoothFast);
-                const yellowSk = lerp(parseFloat(yellow.dataset.sk || '0'), anim.yellowSkew, smoothFast);
-
-                const ph = lerp(parseFloat(purple.dataset.h || '400'), anim.purpleHeight, 0.14);
-                purple.dataset.tx = purpleTx.toString();
-                purple.dataset.sk = purpleSk.toString();
-                black.dataset.tx = blackTx.toString();
-                black.dataset.sk = blackSk.toString();
-                pink.dataset.sk = pinkSk.toString();
-                yellow.dataset.sk = yellowSk.toString();
-                purple.dataset.h = ph.toString();
-
-                purple.style.height = `${ph.toFixed(2)}px`;
-                purple.style.transform = `translate(${purpleTx.toFixed(2)}px, 0px) skewX(${purpleSk.toFixed(2)}deg)`;
-                black.style.transform = `translate(${blackTx.toFixed(2)}px, 0px) skewX(${blackSk.toFixed(2)}deg)`;
-                pink.style.transform = `translate(${anim.pinkLiftX.toFixed(2)}px, ${anim.pinkLiftY.toFixed(2)}px) skewX(${pinkSk.toFixed(2)}deg)`;
-                yellow.style.transform = `translate(${anim.yellowLiftX.toFixed(2)}px, ${anim.yellowLiftY.toFixed(2)}px) skewX(${yellowSk.toFixed(2)}deg)`;
-
-                document.getElementById('face-purple').style.transform = `translate(${anim.purpleFaceX.toFixed(2)}px, ${anim.purpleFaceY.toFixed(2)}px)`;
-                document.getElementById('face-black').style.transform = `translate(${anim.blackFaceX.toFixed(2)}px, ${anim.blackFaceY.toFixed(2)}px)`;
-                document.getElementById('face-pink').style.transform = `translate(${anim.pinkFaceX.toFixed(2)}px, ${anim.pinkFaceY.toFixed(2)}px)`;
-                document.getElementById('face-yellow').style.transform = `translate(${anim.yellowFaceX.toFixed(2)}px, ${anim.yellowFaceY.toFixed(2)}px)`;
-                if (yellowMouth) {
-                    yellowMouth.style.transform = `translate(${anim.yellowMouthX.toFixed(2)}px, ${anim.yellowMouthY.toFixed(2)}px)`;
-                }
-                cloudFace.style.transform = `translate(${anim.cloudFaceX.toFixed(2)}px, ${anim.cloudFaceY.toFixed(2)}px)`;
-                cloud.style.transform = `translate(${cloudCurrentX.toFixed(2)}px, ${(cloudCurrentY + mintFloatY).toFixed(2)}px)`;
-
-                requestAnimationFrame(animateScene);
-            }
-
-            document.querySelectorAll('.switch-btn').forEach((btn) => {
-                btn.addEventListener('click', () => {
-                    const target = btn.getAttribute('data-view');
-                    document.querySelectorAll('.switch-btn').forEach((n) => n.classList.remove('active'));
-                    btn.classList.add('active');
-                    document.getElementById('view-login').classList.toggle('active', target === 'login');
-                    document.getElementById('view-register').classList.toggle('active', target === 'register');
-                    setMsg('', '');
-                });
-            });
-
-            document.getElementById('btn-user-login').addEventListener('click', () => doLogin('user'));
-            document.getElementById('btn-admin-login').addEventListener('click', () => doLogin('admin'));
-            document.getElementById('btn-register-submit').addEventListener('click', doRegister);
-
-            loginPasswordToggle.addEventListener('click', () => {
-                showLoginPassword = !showLoginPassword;
-                syncPasswordVisibility(loginPasswordInput, loginPasswordToggle, showLoginPassword);
-            });
-
-            registerPasswordToggle.addEventListener('click', () => {
-                showRegisterPassword = !showRegisterPassword;
-                syncPasswordVisibility(registerPasswordInput, registerPasswordToggle, showRegisterPassword);
-            });
-
-            syncPasswordVisibility(loginPasswordInput, loginPasswordToggle, showLoginPassword);
-            syncPasswordVisibility(registerPasswordInput, registerPasswordToggle, showRegisterPassword);
-
-            loginUsernameInput.addEventListener('input', () => handleUsernameInput(loginUsernameInput, 'login'));
-            registerUsernameInput.addEventListener('input', () => handleUsernameInput(registerUsernameInput, 'register'));
-
-            purpleBlinkTimer = scheduleBlink('.char-purple .eyeball', 18, { id: null });
-            blackBlinkTimer = scheduleBlink('.char-black .eyeball', 16, { id: null });
-
-            window.addEventListener('mousemove', (e) => {
-                mouseX = e.clientX;
-                mouseY = e.clientY;
-            }, { passive: true });
-
-            setInterval(() => {
-                const eyes = document.querySelectorAll('.eye');
-                eyes.forEach((eye) => {
-                    eye.animate([
-                        { transform: 'scaleY(1)' },
-                        { transform: 'scaleY(0.1)' },
-                        { transform: 'scaleY(1)' }
-                    ], { duration: 170, easing: 'ease-out' });
-                });
-            }, 3800);
-
-            initBubbleBackground();
-            initWeather();
-            animateScene();
-        })();
+      (function () {
+        const SESSION_KEY = 'guestbook-session';
+        function parse(raw) {
+          if (!raw) return null;
+          try { return JSON.parse(raw); } catch { return null; }
+        }
+        function getCurrentSession() {
+          return parse(sessionStorage.getItem(SESSION_KEY)) || parse(localStorage.getItem(SESSION_KEY));
+        }
+        function setCurrentSession(session) {
+          if (session) {
+            sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
+            localStorage.removeItem(SESSION_KEY);
+          } else {
+            sessionStorage.removeItem(SESSION_KEY);
+            localStorage.removeItem(SESSION_KEY);
+          }
+        }
+        function clearSession() {
+          setCurrentSession(null);
+        }
+
+        window.GuestbookSession = { getCurrentSession, setCurrentSession, clearSession };
+
+        function refreshSessionUI() {
+          const stateEl = document.getElementById('session-state');
+          const hintEl = document.getElementById('publish-hint');
+          const session = getCurrentSession();
+          if (!session) {
+            stateEl.textContent = '未登录：可浏览留言；登录后可发布留言并管理自己的留言。';
+            hintEl.textContent = '当前未登录，发布按钮不可用。';
+            return;
+          }
+          stateEl.textContent = `已登录：${session.username} (${session.role})`;
+          hintEl.textContent = session.role === 'guest'
+            ? '访客账号仅可浏览与点赞，不能发布留言。'
+            : '你可以发布并删除自己的留言。';
+        }
+
+        document.getElementById('btn-logout').addEventListener('click', function () {
+          clearSession();
+          refreshSessionUI();
+          window.dispatchEvent(new CustomEvent('guestbook-logout'));
+        });
+
+        refreshSessionUI();
+      })();
     </script>
+    <script src="./js/guestbook.js"></script>
 </body>
 </html>
