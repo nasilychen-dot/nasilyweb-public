@@ -198,8 +198,9 @@
         }
         function setCurrentSession(session) {
           if (session) {
-            sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
-            localStorage.removeItem(SESSION_KEY);
+                        const serialized = JSON.stringify(session);
+                        sessionStorage.setItem(SESSION_KEY, serialized);
+                        localStorage.setItem(SESSION_KEY, serialized);
           } else {
             sessionStorage.removeItem(SESSION_KEY);
             localStorage.removeItem(SESSION_KEY);

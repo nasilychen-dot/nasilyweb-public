@@ -1003,8 +1003,10 @@
             }
 
             function toSession(payload) {
-                sessionStorage.setItem(SESSION_KEY, JSON.stringify(payload));
-                localStorage.removeItem(SESSION_KEY);
+                const serialized = JSON.stringify(payload);
+                // Persist in both scopes to avoid losing login state across some browser contexts.
+                sessionStorage.setItem(SESSION_KEY, serialized);
+                localStorage.setItem(SESSION_KEY, serialized);
             }
 
             function validateUsername(username) {

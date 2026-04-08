@@ -12,7 +12,14 @@
         <script>
             (function () {
                 const sessionRaw = sessionStorage.getItem('guestbook-session') || localStorage.getItem('guestbook-session');
-                if (!sessionRaw) {
+                let session = null;
+                try {
+                    session = sessionRaw ? JSON.parse(sessionRaw) : null;
+                } catch (_) {
+                    session = null;
+                }
+                const valid = !!(session && session.userId && session.username && session.role);
+                if (!valid) {
                     window.location.replace('./loginin.html');
                 }
             })();
