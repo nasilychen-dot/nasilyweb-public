@@ -14,8 +14,8 @@
 html, body { height: 100vh; }
 
 body {
-  /* prefer user-supplied background: ./public/3.jpg (JS will fallback to ./public/4.jpg) */
-  background-image: url('./public/3.jpg');
+  /* prefer user-supplied background: ./public/photo/3.jpg (JS will fallback to ./public/4.jpg) */
+  background-image: url('./public/photo/3.jpg');
   background-size: cover;
   background-position: center center;
   background-repeat: no-repeat;

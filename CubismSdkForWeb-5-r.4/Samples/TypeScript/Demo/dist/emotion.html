@@ -3,7 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>栏目二 — Neuro-Sama</title>
+    <title>栏目二 — Neuro-Sama</title>
+
+
     <script src="./Core/live2dcubismcore.js"></script>
     <style>
         .emotion-layout {
@@ -20,10 +22,29 @@
             background: rgba(255, 255, 255, 0.9);
             border: 1px solid rgba(255, 255, 255, 0.55);
         }
+        .song-box {
+            border: 1px solid #eadbf7;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.92);
+            padding: 10px;
+        }
+        .song-box-small {
+            padding: 10px;
+        }
+        .song-box-large {
+            margin-top: 10px;
+            min-height: 230px;
+        }
         .song-grid {
             display: grid;
             grid-template-columns: 1fr;
             gap: 8px;
+        }
+        .song-comment {
+            margin-top: 8px;
+            color: #7a66a1;
+            font-size: 13px;
+            text-align: center;
         }
         .song-tip {
             color: #6d5892;
@@ -114,16 +135,23 @@
             <section id="song-station" class="card song-station">
                 <div class="card-content">
                     <h3 style="color:#6bcaff;margin-bottom:8px;">🎵 点歌台</h3>
-                    <p style="margin-top:0;opacity:.9;">点击歌名选择歌曲，音频文件准备好后可直接接入播放。</p>
-                    <div class="song-grid">
-                        <button class="fun-btn song-btn" data-song="never-gonna">Never Gonna Give You Up</button>
-                        <button class="fun-btn song-btn" data-song="bad-apple">Bad Apple!!</button>
-                        <button class="fun-btn song-btn" data-song="senbon">千本桜</button>
-                        <button class="fun-btn song-btn" data-song="yoru">夜に駆ける</button>
-                        <button class="fun-btn song-btn" data-song="random">随机歌曲</button>
+                    <div class="song-box song-box-small">
+                        <button class="fun-btn" id="btn-random-song" type="button">随机点歌</button>
+                        <div class="song-comment">零帧起手</div>
+                    </div>
+
+                    <div class="song-box song-box-large">
+                        <div class="song-grid">
+                            <button class="fun-btn song-specific-btn" data-file="dxl" type="button">ソラゴト</button>
+                            <button class="fun-btn song-specific-btn" data-file="ysj" type="button">シリウスの心臓</button>
+                            <button class="fun-btn song-specific-btn" data-file="cy" type="button">妄想感傷代償連盟</button>
+                            <button class="fun-btn song-specific-btn" data-file="sd" type="button">神のまにまに 随神之侧</button>
+                            <button class="fun-btn song-specific-btn" data-file="cx" type="button">描き続けた君へ</button>
+                        </div>
                     </div>
                     <div id="song-response" class="message-bubble" style="display:none;margin-top:8px;"></div>
-                    <div class="song-tip">当前为播放占位模式：已保留播放入口，待你放置音频后再接入。</div>
+                    <audio id="song-player" controls preload="none" style="width:100%;margin-top:10px;display:none;"></audio>
+                    <div class="song-tip">点击按钮后将播放对应音频。若浏览器阻止自动播放，请再次点击播放键。</div>
                 </div>
             </section>
             </div>
@@ -136,7 +164,8 @@
     <img src="/assets/1-DjvXkpIj.jpg" alt="decor" class="vt-decor" id="vt-decor">
 
     <div id="live2d-container"><canvas id="canvas"></canvas></div>
-
+
+
     <script src="./js/common.js"></script>
 </body>
 </html>

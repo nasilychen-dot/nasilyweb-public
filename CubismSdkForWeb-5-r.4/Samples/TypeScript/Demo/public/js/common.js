@@ -27,11 +27,11 @@
 
       // image fallback helper
       function tryImage(path, onOk, onFail){ const i=new Image(); i.onload=()=>onOk(); i.onerror=()=>onFail(); i.src=path; }
-      tryImage('./public/3.jpg', ()=>{ document.body.style.backgroundImage = "url('./public/3.jpg')"; }, ()=>{ tryImage('./public/4.jpg', ()=>{ document.body.style.backgroundImage = "url('./public/4.jpg')"; }, ()=>{}); });
+      tryImage('./public/photo/3.jpg', ()=>{ document.body.style.backgroundImage = "url('./public/photo/3.jpg')"; }, ()=>{ tryImage('./public/4.jpg', ()=>{ document.body.style.backgroundImage = "url('./public/4.jpg')"; }, ()=>{}); });
 
       // hide avatar/decor if missing
-      tryImage('./public/2.jpg', ()=>{}, ()=>{ const a=document.getElementById('avatar-img'); if(a) a.style.display='none'; });
-      tryImage('./public/1.jpg', ()=>{}, ()=>{ const d=document.getElementById('vt-decor'); if(d) d.style.display='none'; });
+      tryImage('./public/photo/2.jpg', ()=>{}, ()=>{ const a=document.getElementById('avatar-img'); if(a) a.style.display='none'; });
+      tryImage('./public/photo/1.jpg', ()=>{}, ()=>{ const d=document.getElementById('vt-decor'); if(d) d.style.display='none'; });
     } catch(e){ console.warn('common init failed', e); }
   });
 
@@ -193,13 +193,63 @@
         if (frogBtn) safeBind(frogBtn, 'click', ()=>showResponse('frog'));
         if (bothBtn) safeBind(bothBtn, 'click', ()=>showResponse('both'));
 
-        const songBtns = document.querySelectorAll('.song-btn');
         const songResponse = document.getElementById('song-response');
-        const songsMap = { 'never-gonna':'Never Gonna Give You Up', 'bad-apple':'Bad Apple!!', 'senbon':'千本桜', 'yoru':'夜に駆ける', 'random':'随机歌曲' };
-        function playSongByName(_songKey, _songTitle) {
-          // Audio playback hook intentionally left empty until user-provided files are ready.
+        const songPlayer = document.getElementById('song-player');
+        const randomSongBtn = document.getElementById('btn-random-song');
+        const specificSongBtns = document.querySelectorAll('.song-specific-btn');
+
+        const randomTracks = ['bhs','cjmhy','cl','cs','dtp','jw','mzl','qsx','trlq','wb','yyx','zcs'];
+
+        function playSong(url, title) {
+          if (!songPlayer) {
+            if (songResponse) {
+              songResponse.textContent = '播放控件未找到，请刷新页面重试。';
+              songResponse.style.display = 'block';
+            }
+            return;
+          }
+
+          songPlayer.src = url;
+          songPlayer.style.display = 'block';
+          const playPromise = songPlayer.play();
+          if (playPromise && typeof playPromise.catch === 'function') {
+            playPromise.catch(function() {
+              if (songResponse) {
+                songResponse.textContent = '已加载：' + title + '。请点击播放器按钮开始播放。';
+                songResponse.style.display = 'block';
+              }
+            });
+          }
+
+          if (songResponse) {
+            songResponse.textContent = '正在播放：' + title;
+            songResponse.style.display = 'block';
+          }
         }
-        songBtns.forEach(function(btn){ safeBind(btn, 'click', function(){ var key = this.getAttribute('data-song'); var title = songsMap[key] || '随机歌曲'; playSongByName(key, title); if(songResponse) { songResponse.textContent = '已选择歌曲：' + title + '（音频待接入）'; songResponse.style.display = 'block'; setTimeout(function(){ songResponse.style.display = 'none'; }, 2200); } }); });
+
+        if (randomSongBtn) {
+          safeBind(randomSongBtn, 'click', function() {
+            const picked = randomTracks[Math.floor(Math.random() * randomTracks.length)];
+            playSong('./public/music/random/' + picked + '.mp4', '随机曲目：' + picked);
+          });
+        }
+
+        if (specificSongBtns.length) {
+          specificSongBtns.forEach(function(btn) {
+            safeBind(btn, 'click', function() {
+              const fileName = this.getAttribute('data-file');
+              const title = this.textContent || fileName || '未命名曲目';
+              if (!fileName) {
+                if (songResponse) {
+                  songResponse.textContent = '歌曲文件配置缺失。';
+                  songResponse.style.display = 'block';
+                }
+                return;
+              }
+              playSong('./public/music/specific/' + fileName + '.mp4', title);
+            });
+          });
+        }
 
         const luckyBtn = document.getElementById('lucky-number');
         const luckyResult = document.getElementById('lucky-result');
