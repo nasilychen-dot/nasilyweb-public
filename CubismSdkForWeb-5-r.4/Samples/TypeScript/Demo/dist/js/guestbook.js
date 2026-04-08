@@ -81,6 +81,116 @@
     return (await response.json()).likes;
   }
 
+  async function fetchAdminUsersFromDB(session) {
+    const params = new URLSearchParams({
+      userId: String(session.userId),
+      userRole: String(session.role || '')
+    });
+    const response = await fetch(apiUrl(`/api/admin/users?${params.toString()}`), {
+      method: 'GET',
+      headers: {
+        'Accept': 'application/json',
+        'X-User-Id': String(session.userId),
+        'X-User-Role': String(session.role || '')
+      }
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      throw new Error(data.detail || data.message || '获取管理员用户列表失败');
+    }
+    return Array.isArray(data) ? data : [];
+  }
+
+  async function deleteUserByAdmin(session, targetUserId) {
+    const params = new URLSearchParams({
+      userId: String(session.userId),
+      userRole: String(session.role || '')
+    });
+    const response = await fetch(apiUrl(`/api/admin/users/${encodeURIComponent(targetUserId)}?${params.toString()}`), {
+      method: 'DELETE',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-User-Id': String(session.userId),
+        'X-User-Role': String(session.role || '')
+      },
+      body: JSON.stringify({ userId: session.userId, userRole: session.role || '' })
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      throw new Error(data.detail || data.message || '管理员删除用户失败');
+    }
+    return data;
+  }
+
+  function renderAdminUserList(users) {
+    const list = document.getElementById('admin-user-list');
+    if (!list) return;
+
+    list.innerHTML = '';
+    if (!users || users.length === 0) {
+      list.innerHTML = '<div class="admin-user-item"><span>暂无普通用户</span><span class="admin-user-meta">可管理账号为空</span></div>';
+      return;
+    }
+
+    users.forEach((u) => {
+      const row = document.createElement('div');
+      row.className = 'admin-user-item';
+
+      const name = document.createElement('span');
+      name.textContent = `${u.username}`;
+      const meta = document.createElement('span');
+      const count = Number(u.commentCount || 0);
+      meta.className = 'admin-user-meta';
+      meta.textContent = `留言 ${count} 条`;
+
+      row.appendChild(name);
+      row.appendChild(meta);
+      list.appendChild(row);
+    });
+  }
+
+  async function refreshAdminUserPanel() {
+    const panel = document.getElementById('admin-user-panel');
+    const select = document.getElementById('admin-user-select');
+    const empty = document.getElementById('admin-user-empty');
+    const session = getSession();
+
+    if (!panel || !select || !empty) return;
+    if (!session || session.role !== 'admin') {
+      panel.style.display = 'none';
+      return;
+    }
+
+    panel.style.display = 'block';
+    empty.style.display = 'none';
+    empty.textContent = '暂无可管理用户。';
+    select.innerHTML = '<option value="">加载中...</option>';
+
+    try {
+      const users = await fetchAdminUsersFromDB(session);
+      renderAdminUserList(users);
+      if (!users.length) {
+        select.innerHTML = '<option value="">暂无可删除用户</option>';
+        empty.style.display = 'block';
+        return;
+      }
+
+      select.innerHTML = '<option value="">请选择用户</option>';
+      users.forEach((u) => {
+        const opt = document.createElement('option');
+        opt.value = String(u.id);
+        const count = Number(u.commentCount || 0);
+        opt.textContent = `${u.username}${count > 0 ? `（${count}条留言）` : ''}`;
+        select.appendChild(opt);
+      });
+    } catch (error) {
+      select.innerHTML = '<option value="">加载失败</option>';
+      empty.style.display = 'block';
+      empty.textContent = error.message || '用户列表加载失败';
+      renderAdminUserList([]);
+    }
+  }
+
   // 渲染留言卡片
   function renderCommentCard(item, currentUserId, userRole) {
     const card = document.createElement('div');
@@ -221,6 +331,8 @@
     }
     if (searchBtn) searchBtn.disabled = !canUseSearchAndLike;
     if (resetBtn) resetBtn.disabled = !canUseSearchAndLike;
+
+    refreshAdminUserPanel();
   }
 
   async function loadAllComments() {
@@ -273,6 +385,8 @@
     const resetBtn = document.getElementById('btn-reset');
     const submitBtn = document.getElementById('btn-submit-comment');
     const textInput = document.getElementById('comment-text');
+    const adminRefreshBtn = document.getElementById('btn-admin-refresh-users');
+    const adminDeleteBtn = document.getElementById('btn-admin-delete-user');
 
     const doSearch = async () => {
       const session = getSession();
@@ -314,6 +428,46 @@
       resetBtn.addEventListener('click', async () => {
         if (searchInput) searchInput.value = '';
         await loadAllComments();
+      });
+    }
+
+    if (adminRefreshBtn) {
+      adminRefreshBtn.addEventListener('click', async () => {
+        await refreshAdminUserPanel();
+      });
+    }
+
+    if (adminDeleteBtn) {
+      adminDeleteBtn.addEventListener('click', async () => {
+        const session = getSession();
+        if (!session || session.role !== 'admin') {
+          alert('仅管理员可执行账号管理操作');
+          return;
+        }
+
+        const select = document.getElementById('admin-user-select');
+        const targetUserId = select ? String(select.value || '').trim() : '';
+        if (!targetUserId) {
+          alert('请先选择要删除的普通用户');
+          return;
+        }
+
+        if (!confirm('确认删除该普通用户及其留言吗？该操作不可恢复。')) {
+          return;
+        }
+
+        try {
+          adminDeleteBtn.disabled = true;
+          const result = await deleteUserByAdmin(session, targetUserId);
+          alert(result.message || '删除成功');
+          await refreshAdminUserPanel();
+          await loadAllComments();
+          await loadMyComments();
+        } catch (error) {
+          alert(error.message || '删除用户失败');
+        } finally {
+          adminDeleteBtn.disabled = false;
+        }
       });
     }
 
@@ -376,18 +530,21 @@
       updateInteractionState();
       loadAllComments();
       loadMyComments();
+      refreshAdminUserPanel();
     });
 
     window.addEventListener('guestbook-logout', () => {
       updateInteractionState();
       loadAllComments();
       loadMyComments();
+      refreshAdminUserPanel();
     });
 
     // 监听留言删除事件
     window.addEventListener('comment-deleted', () => {
       loadAllComments();
       loadMyComments();
+      refreshAdminUserPanel();
     });
   });
 })();

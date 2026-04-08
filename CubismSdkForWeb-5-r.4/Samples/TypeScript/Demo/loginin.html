@@ -1013,7 +1013,7 @@
             function validateUsername(username) {
                 if (!username) return '请输入用户名';
                 if (username.length > 10) return '用户名不能超过10个字符';
-                if (!/^[a-zA-Z]+$/.test(username)) return '用户名必须为10字以内纯英文';
+                if (!/^[a-zA-Z0-9]+$/.test(username)) return '用户名需为10字以内英文字母或阿拉伯数字';
                 return '';
             }
 

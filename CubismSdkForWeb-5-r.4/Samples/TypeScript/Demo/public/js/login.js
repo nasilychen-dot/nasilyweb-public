@@ -190,8 +190,8 @@
       alert('用户名不能超过10个字符');
       return;
     }
-    if (!/^[a-zA-Z0-9_-]+$/.test(username)) {
-      alert('用户名只能包含英文字母、数字、下划线或连字符');
+    if (!/^[a-zA-Z0-9]+$/.test(username)) {
+      alert('用户名需为10字以内英文字母或阿拉伯数字');
       return;
     }
     if (!password) {

@@ -250,7 +250,7 @@ function hashPassword(password) {
 function validateUsername(username) {
   if (!username || typeof username !== 'string') return false;
   if (username.length > 10) return false;
-  return /^[a-zA-Z0-9_-]+$/.test(username);
+  return /^[a-zA-Z0-9]+$/.test(username);
 }
 
 function validatePassword(password) {
@@ -303,7 +303,7 @@ app.post("/api/auth/register", async (req, res) => {
     if (!validateUsername(username)) {
       return res.status(400).json({ 
         message: "用户名不符合要求",
-        detail: "用户名需为10字以内英文字母、数字、下划线或连字符"
+        detail: "用户名需为10字以内英文字母或阿拉伯数字"
       });
     }
 
@@ -897,10 +897,15 @@ app.get("/api/admin/users", async (req, res) => {
     }
 
     const [rows] = await db.query(
-      `SELECT u.id, u.username, u.created_at,
-              EXISTS(SELECT 1 FROM guestbook_comments gc WHERE gc.user_id = u.id) AS has_comment
+      `SELECT u.id,
+              u.username,
+              u.created_at,
+              COUNT(gc.id) AS comment_count,
+              MAX(gc.created_at) AS latest_comment_at
        FROM users u
+       LEFT JOIN guestbook_comments gc ON gc.user_id = u.id
        WHERE u.role = 'user'
+       GROUP BY u.id, u.username, u.created_at
        ORDER BY u.id ASC`
     );
 
@@ -909,7 +914,9 @@ app.get("/api/admin/users", async (req, res) => {
         id: Number(r.id),
         username: String(r.username),
         createdAt: new Date(r.created_at).getTime(),
-        hasComment: Boolean(r.has_comment),
+        commentCount: Number(r.comment_count || 0),
+        hasComment: Number(r.comment_count || 0) > 0,
+        latestCommentAt: r.latest_comment_at ? new Date(r.latest_comment_at).getTime() : null,
       }))
     );
   } catch (error) {

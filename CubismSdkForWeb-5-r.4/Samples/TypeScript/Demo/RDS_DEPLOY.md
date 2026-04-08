@@ -1,66 +1,66 @@
-# RDS 接入与上线说明
+﻿# RDS 鎺ュ叆涓庝笂绾胯鏄?
 
-本项目已完成：
+鏈」鐩凡瀹屾垚锛?
 
-- 访客留言表单（guestbook.html）
-- Node.js API（server/server.js）
-- 阿里云 RDS MySQL 建表（自动建表 + SQL 脚本）
+- 璁垮鐣欒█琛ㄥ崟锛坓uestbook.html锛?
+- Node.js API锛坰erver/server.js锛?
+- 闃块噷浜?RDS MySQL 寤鸿〃锛堣嚜鍔ㄥ缓琛?+ SQL 鑴氭湰锛?
 
-## 1. 配置环境变量
+## 1. 閰嶇疆鐜鍙橀噺
 
-复制 `.env.example` 为 `.env`，并填写真实密码：
+澶嶅埗 `.env.example` 涓?`.env`锛屽苟濉啓鐪熷疄瀵嗙爜锛?
 
 ```bash
 cp .env.example .env
 ```
 
-`.env` 关键项：
+`.env` 鍏抽敭椤癸細
 
 - `RDS_HOST=rm-cn-8h74pczsl0001wfo.rwlb.rds.aliyuncs.com`
 - `RDS_PORT=3306`
 - `RDS_USER=nasily`
-- `RDS_PASSWORD=你的真实密码`
+- `RDS_PASSWORD=浣犵殑鐪熷疄瀵嗙爜`
 - `RDS_DATABASE=neuro_site`
 - `PORT=3000`
 
-## 2. 安装依赖
+## 2. 瀹夎渚濊禆
 
 ```bash
 npm install
 ```
 
-## 3. 生成前端静态文件
+## 3. 鐢熸垚鍓嶇闈欐€佹枃浠?
 
 ```bash
 npm run build:prod
 ```
 
-## 4. 启动后端 + 静态站点
+## 4. 鍚姩鍚庣 + 闈欐€佺珯鐐?
 
 ```bash
 npm run start:api
 ```
 
-服务默认监听 `3000`：
+鏈嶅姟榛樿鐩戝惉 `3000`锛?
 
-- 页面：`http://你的服务器IP:3000/guestbook.html`
-- 健康检查：`http://你的服务器IP:3000/api/health`
+- 椤甸潰锛歚http://浣犵殑鏈嶅姟鍣↖P:3000/notes.html`
+- 鍋ュ悍妫€鏌ワ細`http://浣犵殑鏈嶅姟鍣↖P:3000/api/health`
 
-## 5. 首次建表
+## 5. 棣栨寤鸿〃
 
-服务启动时会自动建表 `guestbook_comments`。
+鏈嶅姟鍚姩鏃朵細鑷姩寤鸿〃 `guestbook_comments`銆?
 
-如需手动建表，可执行：
+濡傞渶鎵嬪姩寤鸿〃锛屽彲鎵ц锛?
 
 `server/init.sql`
 
-## 6. Nginx 反向代理（推荐）
+## 6. Nginx 鍙嶅悜浠ｇ悊锛堟帹鑽愶級
 
-域名备案后建议使用 Nginx 对外暴露 80/443，转发到 3000。
+鍩熷悕澶囨鍚庡缓璁娇鐢?Nginx 瀵瑰鏆撮湶 80/443锛岃浆鍙戝埌 3000銆?
 
-你的域名：`www.nasily.cn`（已提供模板配置文件：`server/nginx.www.nasily.cn.conf`）
+浣犵殑鍩熷悕锛歚www.nasily.cn`锛堝凡鎻愪緵妯℃澘閰嶇疆鏂囦欢锛歚server/nginx.www.nasily.cn.conf`锛?
 
-示例：
+绀轰緥锛?
 
 ```nginx
 server {
@@ -76,10 +76,11 @@ server {
 }
 ```
 
-## 7. API 列表
+## 7. API 鍒楄〃
 
 - `GET /api/health`
 - `GET /api/comments?keyword=xxx`
 - `POST /api/comments`
 - `POST /api/comments/:id/like`
-- `DELETE /api/comments/:id`（需 body: `{ userId }`）
+- `DELETE /api/comments/:id`锛堥渶 body: `{ userId }`锛?
+
