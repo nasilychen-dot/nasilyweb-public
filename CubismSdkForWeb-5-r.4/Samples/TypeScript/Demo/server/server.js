@@ -22,12 +22,18 @@ const allowedOrigins = ALLOWED_ORIGIN.split(",")
   .map((v) => v.trim())
   .filter(Boolean);
 
+const DB_HOST = process.env.RDS_HOST || process.env.DB_HOST || process.env.MYSQL_HOST;
+const DB_PORT = Number(process.env.RDS_PORT || process.env.DB_PORT || process.env.MYSQL_PORT || 3306);
+const DB_USER = process.env.RDS_USER || process.env.DB_USER || process.env.MYSQL_USER;
+const DB_PASSWORD = process.env.RDS_PASSWORD || process.env.DB_PASSWORD || process.env.MYSQL_PASSWORD;
+const DB_NAME = process.env.RDS_DATABASE || process.env.DB_NAME || process.env.MYSQL_DATABASE;
+
 const dbConfig = {
-  host: process.env.RDS_HOST,
-  port: Number(process.env.RDS_PORT || 3306),
-  user: process.env.RDS_USER,
-  password: process.env.RDS_PASSWORD,
-  database: process.env.RDS_DATABASE,
+  host: DB_HOST,
+  port: DB_PORT,
+  user: DB_USER,
+  password: DB_PASSWORD,
+  database: DB_NAME,
   charset: "utf8mb4",
   connectionLimit: 10,
 };
@@ -50,10 +56,13 @@ async function refreshCommentSchemaFlags() {
 }
 
 function requireConfig() {
-  const required = ["RDS_HOST", "RDS_USER", "RDS_PASSWORD", "RDS_DATABASE"];
-  const missing = required.filter((k) => !process.env[k]);
+  const missing = [];
+  if (!dbConfig.host) missing.push("RDS_HOST / DB_HOST / MYSQL_HOST");
+  if (!dbConfig.user) missing.push("RDS_USER / DB_USER / MYSQL_USER");
+  if (!dbConfig.password) missing.push("RDS_PASSWORD / DB_PASSWORD / MYSQL_PASSWORD");
+  if (!dbConfig.database) missing.push("RDS_DATABASE / DB_NAME / MYSQL_DATABASE");
   if (missing.length > 0) {
-    throw new Error(`缺少数据库环境变量: ${missing.join(", ")}`);
+    throw new Error(`缺少数据库环境变量: ${missing.join("; ")}`);
   }
 }
 
@@ -72,7 +81,7 @@ async function initDatabase() {
 
     try {
       await adminPool.query(
-        `CREATE DATABASE IF NOT EXISTS \`${process.env.RDS_DATABASE}\` DEFAULT CHARACTER SET utf8mb4;`
+        `CREATE DATABASE IF NOT EXISTS \`${dbConfig.database}\` DEFAULT CHARACTER SET utf8mb4;`
       );
     } catch (error) {
       const code = error && error.code ? error.code : "UNKNOWN";
