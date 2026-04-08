@@ -30,11 +30,12 @@ export default defineConfig((env: ConfigEnv): UserConfig => {
       rollupOptions: {
         input: {
           index: path.resolve(__dirname, 'index.html'),
-          column1: path.resolve(__dirname, 'column1.html'),
-          column2: path.resolve(__dirname, 'column2.html'),
-          column3: path.resolve(__dirname, 'column3.html'),
-          column4: path.resolve(__dirname, 'column4.html'),
-          guestbook: path.resolve(__dirname, 'guestbook.html'),
+          about: path.resolve(__dirname, 'about.html'),
+          emotion: path.resolve(__dirname, 'emotion.html'),
+          apps: path.resolve(__dirname, 'apps.html'),
+          games: path.resolve(__dirname, 'games.html'),
+          loginin: path.resolve(__dirname, 'loginin.html'),
+          notes: path.resolve(__dirname, 'notes.html'),
         },
       },
     },
