@@ -1,14 +1,15 @@
 {
   "compilerOptions": {
     "target": "es6",
-    "moduleResolution": "node",
+    "module": "esnext",
+    "moduleResolution": "bundler",
     "esModuleInterop": true,
     "experimentalDecorators": true,
     "forceConsistentCasingInFileNames": true,
+    "rootDir": "../../..",
     "outDir": "./dist",
     "removeComments": true,
     "sourceMap": true,
-    "baseUrl": "./",
     "paths": {
       "@framework/*": ["../../../Framework/src/*"]
     },
