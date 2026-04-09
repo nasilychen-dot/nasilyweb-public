@@ -200,6 +200,27 @@
 
         const randomTracks = ['bhs','cjmhy','cl','cs','dtp','jw','mzl','qsx','trlq','wb','yyx','zcs'];
 
+        async function resolveTrackUrl(folder, fileStem) {
+          const encodedStem = encodeURIComponent(fileStem);
+          const candidates = [
+            './music/' + folder + '/' + encodedStem + '.mp4',
+            './public/music/' + folder + '/' + encodedStem + '.mp4',
+            '/music/' + folder + '/' + encodedStem + '.mp4',
+            '/public/music/' + folder + '/' + encodedStem + '.mp4'
+          ];
+
+          for (const url of candidates) {
+            try {
+              const headRes = await fetch(url, { method: 'HEAD', cache: 'no-store' });
+              if (headRes.ok) return url;
+            } catch (_e) {
+              // ignore and continue fallback probing
+            }
+          }
+
+          return candidates[0];
+        }
+
         function playSong(url, title) {
           if (!songPlayer) {
             if (songResponse) {
@@ -209,13 +230,15 @@
             return;
           }
 
+          songPlayer.pause();
           songPlayer.src = url;
           songPlayer.style.display = 'block';
+          songPlayer.load();
           const playPromise = songPlayer.play();
           if (playPromise && typeof playPromise.catch === 'function') {
             playPromise.catch(function() {
               if (songResponse) {
-                songResponse.textContent = '已加载：' + title + '。请点击播放器按钮开始播放。';
+                songResponse.textContent = '已加载：' + title + '。请点击播放器按钮开始播放，或检查浏览器媒体权限。';
                 songResponse.style.display = 'block';
               }
             });
@@ -227,16 +250,26 @@
           }
         }
 
+        if (songPlayer) {
+          safeBind(songPlayer, 'error', function() {
+            if (songResponse) {
+              songResponse.textContent = '播放失败：资源不存在或浏览器不支持该媒体格式。';
+              songResponse.style.display = 'block';
+            }
+          });
+        }
+
         if (randomSongBtn) {
-          safeBind(randomSongBtn, 'click', function() {
+          safeBind(randomSongBtn, 'click', async function() {
             const picked = randomTracks[Math.floor(Math.random() * randomTracks.length)];
-            playSong('./public/music/random/' + picked + '.mp4', '随机曲目：' + picked);
+            const url = await resolveTrackUrl('random', picked);
+            playSong(url, '随机曲目：' + picked);
           });
         }
 
         if (specificSongBtns.length) {
           specificSongBtns.forEach(function(btn) {
-            safeBind(btn, 'click', function() {
+            safeBind(btn, 'click', async function() {
               const fileName = this.getAttribute('data-file');
               const title = this.textContent || fileName || '未命名曲目';
               if (!fileName) {
@@ -246,7 +279,8 @@
                 }
                 return;
               }
-              playSong('./public/music/specific/' + fileName + '.mp4', title);
+              const url = await resolveTrackUrl('specific', fileName);
+              playSong(url, title);
             });
           });
         }

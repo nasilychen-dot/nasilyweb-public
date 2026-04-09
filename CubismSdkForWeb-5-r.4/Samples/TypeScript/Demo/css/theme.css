@@ -15,7 +15,7 @@ html, body { height: 100vh; }
 
 body {
   /* prefer user-supplied background: ./public/photo/3.jpg (JS will fallback to ./public/4.jpg) */
-  background-image: url('./public/photo/3.jpg');
+  background-image: url('../public/photo/3.jpg');
   background-size: cover;
   background-position: center center;
   background-repeat: no-repeat;
@@ -97,6 +97,24 @@ body::before {
 /* Single-column page layout (used by individual栏目 pages) */
 .single-page .content { display:flex; align-items:center; justify-content:center; gap:0; height: calc(100vh - 84px - 82px); }
 .single-page .card { width: 85%; max-width: 1100px; margin: 0 auto; height: auto; overflow: visible }
+
+/* Multi-panel pages should be allowed to flow and scroll naturally. */
+body.layout-page { overflow-y: auto; }
+body.layout-page .container {
+  height: auto;
+  min-height: 100vh;
+  padding-bottom: 20px;
+}
+body.layout-page .header { height: auto; }
+body.layout-page .content {
+  height: auto;
+  margin-bottom: 16px;
+}
+body.layout-page.single-page .content {
+  display: block;
+  align-items: initial;
+  justify-content: initial;
+}
 
 /* Center card titles on single-page (homepage) so the welcome line is centered */
 .single-page .card-title { justify-content: center; }
