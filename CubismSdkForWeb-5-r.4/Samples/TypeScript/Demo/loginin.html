@@ -123,11 +123,9 @@
         @keyframes pulseBreathing {
             from {
                 text-shadow: 0 0 4px #ff4db8, 0 0 10px #ff4db8, 0 0 20px rgba(255, 77, 184, 0.65);
-                transform: translateZ(0) scale(0.99);
             }
             to {
                 text-shadow: 0 0 8px #ff4db8, 0 0 18px #ff4db8, 0 0 34px rgba(255, 77, 184, 0.92);
-                transform: translateZ(0) scale(1.015);
             }
         }
 
@@ -634,6 +632,69 @@
             color: #2f9e73;
         }
 
+        .compliance-footer {
+            position: fixed;
+            left: 50%;
+            bottom: 12px;
+            transform: translateX(-50%);
+            z-index: 8;
+            width: min(960px, calc(100% - 24px));
+            text-align: center;
+            color: rgba(255, 255, 255, 0.94);
+            font-size: 12px;
+            line-height: 1.5;
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+            padding: 10px 12px;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(6px);
+        }
+
+        .compliance-footer p {
+            margin: 0;
+        }
+
+        .login-footer-shell {
+            display: grid;
+            gap: 12px;
+        }
+
+        .login-footer-nav-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
+            text-align: left;
+        }
+
+        .login-footer-group-title {
+            margin: 0 0 8px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .login-footer-list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: grid;
+            gap: 6px;
+        }
+
+        .login-footer-link {
+            color: rgba(255, 255, 255, 0.94);
+            text-decoration: none;
+        }
+
+        .login-footer-link.is-placeholder {
+            opacity: 0.72;
+            cursor: default;
+        }
+
+        .login-footer-meta {
+            display: grid;
+            gap: 2px;
+        }
+
         @media (max-width: 1200px) {
             .auth-shell {
                 grid-template-columns: 1fr;
@@ -656,6 +717,18 @@
 
             .hero-copy {
                 transform: translate(20px, 18px) scale(0.9);
+            }
+
+            .compliance-footer {
+                position: static;
+                transform: none;
+                width: auto;
+                margin: 16px 12px 12px;
+            }
+
+            .login-footer-nav-grid {
+                grid-template-columns: 1fr;
+                text-align: center;
             }
         }
     </style>
@@ -785,10 +858,50 @@
         </section>
     </main>
 
+    <div class="compliance-footer" aria-label="站点页脚信息区">
+        <div class="login-footer-shell">
+            <div class="login-footer-nav-grid">
+                <section>
+                    <p class="login-footer-group-title">关于本站</p>
+                    <ul class="login-footer-list">
+                        <li><a class="login-footer-link" href="./about.html">关于我</a></li>
+                        <li><span class="login-footer-link is-placeholder">建站日志</span></li>
+                        <li><span class="login-footer-link is-placeholder">友情链接</span></li>
+                    </ul>
+                </section>
+                <section>
+                    <p class="login-footer-group-title">关注我</p>
+                    <ul class="login-footer-list">
+                        <li><a class="login-footer-link" href="https://github.com/nasilychen-dot/myweb" target="_blank" rel="noreferrer">GitHub</a></li>
+                        <li><span class="login-footer-link is-placeholder">小红书</span></li>
+                        <li><span class="login-footer-link is-placeholder">RSS订阅</span></li>
+                    </ul>
+                </section>
+                <section>
+                    <p class="login-footer-group-title">协议与工具</p>
+                    <ul class="login-footer-list">
+                        <li><span class="login-footer-link is-placeholder">隐私政策</span></li>
+                        <li><span class="login-footer-link is-placeholder">内容协议</span></li>
+                        <li><span class="login-footer-link is-placeholder">站点地图</span></li>
+                    </ul>
+                </section>
+            </div>
+            <div class="login-footer-meta">
+                <p>made by nasily</p>
+                <p>已运行 <span data-site-days>1</span> 天 · 总访问量 <span data-site-visits>1</span> 次</p>
+                <p>备案与认证信息（预留）</p>
+                <p>工信部ICP备案：待补充 | 公安网警备案：待补充</p>
+                <p>网站版本号：v2.4.1 | 最后更新：2024年1月1日</p>
+                <p>© 2025-2026 nasily 保留所有权利</p>
+            </div>
+        </div>
+    </div>
+
     <script>
         (function () {
             const API_BASE = '';
             const SESSION_KEY = 'guestbook-session';
+            const siteLaunchDate = new Date('2024-01-01T00:00:00+08:00');
             const msgEl = document.getElementById('auth-msg');
             const stage = document.getElementById('characters-stage');
             const cloud = document.getElementById('char-cloud');
@@ -836,6 +949,25 @@
                 login: false,
                 register: false
             };
+
+            (function initFooterStats() {
+                try {
+                    const today = new Date();
+                    const runDays = Math.max(1, Math.floor((today.getTime() - siteLaunchDate.getTime()) / 86400000) + 1);
+                    let visitCount = parseInt(localStorage.getItem('nasilySiteVisitCount') || localStorage.getItem('neuroVisitCount') || '0', 10);
+                    visitCount += 1;
+                    localStorage.setItem('nasilySiteVisitCount', visitCount.toString());
+                    localStorage.setItem('neuroVisitCount', visitCount.toString());
+                    document.querySelectorAll('[data-site-days]').forEach((node) => {
+                        node.textContent = runDays.toString();
+                    });
+                    document.querySelectorAll('[data-site-visits]').forEach((node) => {
+                        node.textContent = visitCount.toString();
+                    });
+                } catch (_error) {
+                    // ignore footer stats failures on login screen
+                }
+            })();
 
             let mintFloatY = 0;
             const mintFloatStart = performance.now();
