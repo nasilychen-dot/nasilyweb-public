@@ -4,9 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>欢迎来到 - nasily.cn</title>
-    <link rel="canonical" href="https://www.nasily.cn/loginin.html">
-
-
+    <link rel="canonical" href="https://www.nasily.cn/loginin.html">
     <style>
         :root {
             --rose: #ff8fbd;
@@ -104,20 +102,30 @@
             position: absolute;
             top: 0;
             left: 0;
-            transform: translate(26px, 24px) scale(0.94);
+            width: min(620px, calc(100% - 44px));
+            transform: translate(22px, 20px) scale(0.94);
             transform-origin: top left;
             z-index: 5;
         }
 
-        .brand {
+        .welcome-badge {
+            margin-top: 0;
+            width: fit-content;
+            max-width: 100%;
+            padding: 14px 26px;
+            font-size: 44px;
             color: #f8f9fa;
             font-weight: 900;
             letter-spacing: 1.2px;
-            font-size: 46px;
+            line-height: 1.16;
             text-align: left;
             text-shadow: 0 0 5px #ff4db8, 0 0 14px #ff4db8, 0 0 28px rgba(255, 77, 184, 0.8);
             animation: pulseBreathing 1.4s infinite alternate;
-            line-height: 1;
+            background: rgba(255, 255, 255, 0.24);
+            border: 1px solid rgba(255, 255, 255, 0.52);
+            border-radius: 20px;
+            backdrop-filter: blur(8px);
+            box-sizing: border-box;
         }
 
         @keyframes pulseBreathing {
@@ -129,24 +137,12 @@
             }
         }
 
-        .welcome-badge {
-            margin-top: 12px;
-            width: fit-content;
-            padding: 9px 16px;
-            font-size: 15px;
-            color: #fff;
-            background: rgba(255, 255, 255, 0.2);
-            border: 1px solid rgba(255, 255, 255, 0.45);
-            border-radius: 999px;
-            backdrop-filter: blur(8px);
-        }
-
         .welcome-copy {
-            margin-top: 14px;
+            margin-top: 16px;
             color: rgba(255, 255, 255, 0.95);
-            max-width: 560px;
+            max-width: 590px;
             line-height: 1.85;
-            font-size: 19px;
+            font-size: 18px;
         }
 
         .poetic-line {
@@ -174,17 +170,6 @@
             z-index: 4;
             pointer-events: none;
             overflow: visible;
-        }
-
-        .characters-stage::after {
-            content: "";
-            position: absolute;
-            left: 0;
-            right: 0;
-            bottom: -1px;
-            height: 8px;
-            background: linear-gradient(180deg, rgba(255, 191, 220, 0) 0%, rgba(255, 191, 220, 0.88) 100%);
-            pointer-events: none;
         }
 
         .character {
@@ -696,7 +681,19 @@
             }
 
             .hero-copy {
-                transform: translate(20px, 18px) scale(0.9);
+                width: calc(100% - 28px);
+                transform: translate(14px, 16px) scale(0.88);
+            }
+
+            .welcome-badge {
+                font-size: 34px;
+                padding: 12px 20px;
+            }
+
+            .welcome-copy {
+                margin-top: 14px;
+                max-width: 100%;
+                font-size: 16px;
             }
 
             .poetic-line {
@@ -714,14 +711,11 @@
     <main class="auth-shell">
         <section class="visual-panel">
             <div class="hero-copy">
-                <div class="brand">nasily</div>
                 <div class="welcome-badge">欢迎回家</div>
                 <p class="welcome-copy">
                     欢迎来到我的个人主页。愿你在这里放松心情、发现有趣内容，也欢迎你留下属于自己的足迹。
                 </p>
             </div>
-
-            <div class="poetic-line">樱吹雪舞 鹤唳长空 松涛共语 竹影同风</div>
 
             <div class="characters-stage" id="characters-stage">
                 <div class="character char-cloud" id="char-cloud">
@@ -835,7 +829,8 @@
 
     <div class="compliance-footer" aria-label="备案与认证信息预留区">
         <p>made by nasily</p>
-        <p>已运行 <span data-site-days>831</span> 天 · 总访问量 <span data-site-visits>279</span> 次</p>
+        <p>已制作 <span data-project-days>1</span> 天 · 已修改 <span data-modification-count>47</span> 次</p>
+        <p>总访问量 <span data-site-visits>279</span> 次</p>
         <p>备案与认证信息（预留）</p>
         <p>工信部ICP备案：待补充 | 公安网警备案：待补充</p>
         <p>网站版本号：<span data-site-version>v2.4.1</span> | 最后更新：<span data-site-last-updated>2024年1月1日</span></p>
@@ -860,22 +855,28 @@
                 return y + '年' + m + '月' + d + '日';
             }
 
-            async function syncFooterStats() {
+            async function syncFooterStats(increaseVisit) {
                 try {
-                    const resp = await fetch('/api/site/visit', {
-                        method: 'POST',
+                    const endpoint = increaseVisit ? '/api/site/visit' : '/api/site/footer';
+                    const method = increaseVisit ? 'POST' : 'GET';
+                    const resp = await fetch(endpoint, {
+                        method,
                         headers: { 'Content-Type': 'application/json' },
                         cache: 'no-store'
                     });
                     if (!resp.ok) throw new Error('visit api failed');
                     const data = await resp.json();
-                    const runDays = Number(data.runDays || 1);
+                    const projectDays = Number(data.projectDays || data.runDays || 1);
+                    const modificationCount = Number(data.modificationCount || 0);
                     const totalVisits = Number(data.totalVisits || 0);
                     const siteVersion = String(data.siteVersion || 'v2.4.1');
                     const lastUpdated = formatDateCn(data.lastUpdated);
 
-                    document.querySelectorAll('[data-site-days]').forEach((node) => {
-                        node.textContent = String(runDays);
+                    document.querySelectorAll('[data-project-days]').forEach((node) => {
+                        node.textContent = String(projectDays);
+                    });
+                    document.querySelectorAll('[data-modification-count]').forEach((node) => {
+                        node.textContent = String(modificationCount);
                     });
                     document.querySelectorAll('[data-site-visits]').forEach((node) => {
                         node.textContent = String(totalVisits);
@@ -891,7 +892,10 @@
                 }
             }
 
-            syncFooterStats();
+            syncFooterStats(true);
+            setInterval(() => {
+                syncFooterStats(false);
+            }, 30000);
 
             const msgEl = document.getElementById('auth-msg');
             const stage = document.getElementById('characters-stage');

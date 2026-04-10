@@ -393,6 +393,7 @@
       (function ensureFooter(){
         try {
           const footerMarkup = '<div class="compliance-reserve"><p class="compliance-title">备案与认证信息（预留）</p><p class="compliance-items">工信部ICP备案：待补充 | 公安网警备案：待补充</p></div>';
+
           // canonical site-footer
           let footer = document.querySelector('.site-footer');
           if (!footer) {
