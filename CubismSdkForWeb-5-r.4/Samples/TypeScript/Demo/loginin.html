@@ -173,6 +173,18 @@
             transform: translate(-50%, -50%);
             z-index: 4;
             pointer-events: none;
+            overflow: hidden;
+        }
+
+        .characters-stage::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: -1px;
+            height: 8px;
+            background: linear-gradient(180deg, rgba(255, 191, 220, 0) 0%, rgba(255, 191, 220, 0.88) 100%);
+            pointer-events: none;
         }
 
         .character {
@@ -1062,10 +1074,10 @@
                 anim.mintFaceY = -6;
                 anim.yellowMouthX = -30;
                 anim.yellowMouthY = 0;
-                anim.pinkLiftX = 2;
-                anim.pinkLiftY = -2;
-                anim.yellowLiftX = -2;
-                anim.yellowLiftY = -2;
+                anim.pinkLiftX = 0;
+                anim.pinkLiftY = 0;
+                anim.yellowLiftX = 0;
+                anim.yellowLiftY = 0;
 
                 runPupilTween(purple.querySelectorAll('.eyeball-pupil'), -4, -4);
                 runPupilTween(black.querySelectorAll('.eyeball-pupil'), -4, -4);
