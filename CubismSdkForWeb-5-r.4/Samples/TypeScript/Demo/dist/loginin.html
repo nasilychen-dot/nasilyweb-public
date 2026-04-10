@@ -577,6 +577,15 @@
             color: #6e5f8d;
         }
 
+        .password-toggle.is-active {
+            background: rgba(181, 140, 255, 0.16);
+            color: #5e4f7f;
+        }
+
+        .password-toggle:active {
+            transform: scale(0.96);
+        }
+
         .password-toggle svg {
             width: 16px;
             height: 16px;
@@ -902,6 +911,10 @@
             const registerPasswordToggle = document.getElementById('toggle-register-password');
 
             const yellowMouth = document.getElementById('yellow-mouth');
+            const facePurple = document.getElementById('face-purple');
+            const faceBlack = document.getElementById('face-black');
+            const facePink = document.getElementById('face-pink');
+            const faceYellow = document.getElementById('face-yellow');
 
             const eyeNodes = Array.from(document.querySelectorAll('.pupil, .dot-eye, .eyeball-pupil')).map((node) => {
                 const face = node.closest('.face');
@@ -935,6 +948,7 @@
             let mintFloatY = 0;
             const mintFloatStart = performance.now();
             let lastModeKey = 'idle';
+            let passwordPoseBlend = 0;
 
             const anim = {
                 purpleSkew: 0,
@@ -971,6 +985,22 @@
 
             function clamp(v, min, max) {
                 return Math.max(min, Math.min(max, v));
+            }
+
+            function easeInOutCubic(t) {
+                const x = clamp(t, 0, 1);
+                return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+            }
+
+            function applySmoothTranslate(el, targetX, targetY, speed) {
+                if (!el) return;
+                const prevX = parseFloat(el.dataset.tx || '0');
+                const prevY = parseFloat(el.dataset.ty || '0');
+                const nextX = lerp(prevX, targetX, speed);
+                const nextY = lerp(prevY, targetY, speed);
+                el.dataset.tx = nextX.toString();
+                el.dataset.ty = nextY.toString();
+                el.style.transform = `translate(${nextX.toFixed(2)}px, ${nextY.toFixed(2)}px)`;
             }
 
             function calcPos(el) {
@@ -1062,18 +1092,18 @@
                 anim.blackX = 0;
                 anim.purpleHeight = 400;
 
-                anim.purpleFaceX = -25;
-                anim.purpleFaceY = -7;
-                anim.blackFaceX = -16;
-                anim.blackFaceY = -6;
-                anim.pinkFaceX = -32;
-                anim.pinkFaceY = -5;
-                anim.yellowFaceX = -32;
-                anim.yellowFaceY = -5;
+                anim.purpleFaceX = -19;
+                anim.purpleFaceY = -5;
+                anim.blackFaceX = -12;
+                anim.blackFaceY = -5;
+                anim.pinkFaceX = -24;
+                anim.pinkFaceY = -4;
+                anim.yellowFaceX = -24;
+                anim.yellowFaceY = -4;
                 anim.mintX = 0;
-                anim.mintFaceX = -10;
-                anim.mintFaceY = -6;
-                anim.yellowMouthX = -30;
+                anim.mintFaceX = -8;
+                anim.mintFaceY = -4;
+                anim.yellowMouthX = -22;
                 anim.yellowMouthY = 0;
                 anim.pinkLiftX = 0;
                 anim.pinkLiftY = 0;
@@ -1182,6 +1212,9 @@
 
             function syncPasswordVisibility(inputEl, btnEl, isShown) {
                 inputEl.type = isShown ? 'text' : 'password';
+                btnEl.classList.toggle('is-active', isShown);
+                btnEl.setAttribute('aria-pressed', isShown ? 'true' : 'false');
+                btnEl.setAttribute('title', isShown ? '隐藏密码' : '显示密码');
                 btnEl.innerHTML = isShown
                     ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"></path><circle cx="12" cy="12" r="3.2"></circle></svg>'
                     : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18"></path><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"></path><path d="M9.9 5.5A11.3 11.3 0 0 1 12 5c6.5 0 10 7 10 7a17.8 17.8 0 0 1-3.5 4.5"></path><path d="M6.1 6.1A17 17 0 0 0 2 12s3.5 7 10 7c1.5 0 2.9-.4 4.1-.9"></path></svg>';
@@ -1348,6 +1381,9 @@
                     lastModeKey = modeKey;
                 }
 
+                passwordPoseBlend = lerp(passwordPoseBlend, mode.isShowingPassword ? 1 : 0, mode.isShowingPassword ? 0.08 : 0.12);
+                const showEase = easeInOutCubic(passwordPoseBlend);
+
                 const t = performance.now();
                 mintFloatY = Math.sin((t - mintFloatStart) / 1300) * -10;
 
@@ -1415,7 +1451,7 @@
 
                 cloudCurrentX += (targetX - cloudCurrentX) * 0.14;
                 cloudCurrentY += (targetY - cloudCurrentY) * 0.12;
-                const smoothFast = mode.isShowingPassword ? 0.24 : 0.18;
+                const smoothFast = mode.isShowingPassword ? 0.14 : 0.18;
                 const smoothMid = 0.16;
 
                 anim.cloudFaceX = lerp(anim.cloudFaceX, mode.isShowingPassword ? -8 : (mode.isHidingPassword ? 2 : anim.mintFaceX), smoothFast);
@@ -1443,12 +1479,17 @@
                 pink.style.transform = `translate(${anim.pinkLiftX.toFixed(2)}px, ${anim.pinkLiftY.toFixed(2)}px) skewX(${pinkSk.toFixed(2)}deg)`;
                 yellow.style.transform = `translate(${anim.yellowLiftX.toFixed(2)}px, ${anim.yellowLiftY.toFixed(2)}px) skewX(${yellowSk.toFixed(2)}deg)`;
 
-                document.getElementById('face-purple').style.transform = `translate(${anim.purpleFaceX.toFixed(2)}px, ${anim.purpleFaceY.toFixed(2)}px)`;
-                document.getElementById('face-black').style.transform = `translate(${anim.blackFaceX.toFixed(2)}px, ${anim.blackFaceY.toFixed(2)}px)`;
-                document.getElementById('face-pink').style.transform = `translate(${anim.pinkFaceX.toFixed(2)}px, ${anim.pinkFaceY.toFixed(2)}px)`;
-                document.getElementById('face-yellow').style.transform = `translate(${anim.yellowFaceX.toFixed(2)}px, ${anim.yellowFaceY.toFixed(2)}px)`;
+                const faceSmooth = mode.isShowingPassword ? 0.11 : 0.18;
+                const purpleXTarget = anim.purpleFaceX * (0.84 + 0.16 * showEase);
+                const blackXTarget = anim.blackFaceX * (0.84 + 0.16 * showEase);
+                const pinkXTarget = anim.pinkFaceX * (0.82 + 0.18 * showEase);
+                const yellowXTarget = anim.yellowFaceX * (0.82 + 0.18 * showEase);
+                applySmoothTranslate(facePurple, purpleXTarget, anim.purpleFaceY, faceSmooth);
+                applySmoothTranslate(faceBlack, blackXTarget, anim.blackFaceY, faceSmooth);
+                applySmoothTranslate(facePink, pinkXTarget, anim.pinkFaceY, faceSmooth);
+                applySmoothTranslate(faceYellow, yellowXTarget, anim.yellowFaceY, faceSmooth);
                 if (yellowMouth) {
-                    yellowMouth.style.transform = `translate(${anim.yellowMouthX.toFixed(2)}px, ${anim.yellowMouthY.toFixed(2)}px)`;
+                    applySmoothTranslate(yellowMouth, anim.yellowMouthX * (0.82 + 0.18 * showEase), anim.yellowMouthY, faceSmooth);
                 }
                 cloudFace.style.transform = `translate(${anim.cloudFaceX.toFixed(2)}px, ${anim.cloudFaceY.toFixed(2)}px)`;
                 cloud.style.transform = `translate(${cloudCurrentX.toFixed(2)}px, ${(cloudCurrentY + mintFloatY).toFixed(2)}px)`;
