@@ -95,7 +95,7 @@ body::before {
 .footer, .site-footer {
   position: fixed;
   left: 50%;
-  bottom: 12px;
+  bottom: 2px;
   transform: translateX(-50%);
   z-index: 1200;
   width: min(960px, calc(100% - 24px));
@@ -173,7 +173,7 @@ body.layout-page.single-page .content {
   .footer,
   .site-footer {
     width: calc(100% - 16px);
-    bottom: 8px;
+    bottom: 2px;
     font-size: 0.84em;
     padding: 7px 10px;
   }

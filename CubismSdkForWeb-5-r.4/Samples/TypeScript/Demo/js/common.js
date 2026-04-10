@@ -197,8 +197,6 @@
         const songPlayer = document.getElementById('song-player');
         const randomSongBtn = document.getElementById('btn-random-song');
         const specificSongBtns = document.querySelectorAll('.song-specific-btn');
-        const songVolume = document.getElementById('song-volume');
-        const songVolumeValue = document.getElementById('song-volume-value');
         const DEFAULT_SONG_VOLUME = 0.45;
 
         function normalizeVolume(v) {
@@ -209,9 +207,6 @@
         function applySongVolume(v) {
           const normalized = normalizeVolume(v);
           if (songPlayer) songPlayer.volume = normalized;
-          if (songVolume) songVolume.value = String(Math.round(normalized * 100));
-          if (songVolumeValue) songVolumeValue.textContent = Math.round(normalized * 100) + '%';
-          try { localStorage.setItem('nasilySongVolume', String(normalized)); } catch (_e) {}
           return normalized;
         }
 
@@ -229,19 +224,7 @@
           songResponse.style.borderColor = type === 'error' ? 'rgba(206, 72, 72, 0.45)' : 'rgba(124, 170, 230, 0.42)';
         }
 
-        try {
-          const cachedVolume = Number(localStorage.getItem('nasilySongVolume'));
-          applySongVolume(Number.isFinite(cachedVolume) && cachedVolume > 0 ? cachedVolume : DEFAULT_SONG_VOLUME);
-        } catch (_e) {
-          applySongVolume(DEFAULT_SONG_VOLUME);
-        }
-
-        if (songVolume) {
-          safeBind(songVolume, 'input', function() {
-            const percent = Number(this.value);
-            applySongVolume(percent / 100);
-          });
-        }
+        applySongVolume(DEFAULT_SONG_VOLUME);
 
         const randomTracks = ['bhs','cjmhy','cl','cs','dtp','jw','mzl','qsx','trlq','wb','yyx','zcs'];
 
@@ -275,7 +258,7 @@
           songPlayer.pause();
           songPlayer.src = url;
           songPlayer.style.display = 'block';
-          applySongVolume(Number(songPlayer.volume || DEFAULT_SONG_VOLUME));
+          applySongVolume(DEFAULT_SONG_VOLUME);
           songPlayer.load();
           const playPromise = songPlayer.play();
           if (playPromise && typeof playPromise.catch === 'function') {
@@ -288,9 +271,6 @@
         }
 
         if (songPlayer) {
-          safeBind(songPlayer, 'play', function() {
-            applySongVolume(Number(songPlayer.volume || DEFAULT_SONG_VOLUME));
-          });
           safeBind(songPlayer, 'ended', function() {
             resetSongButtonState();
             showSongMessage('播放结束，欢迎继续点歌。', 'ok');
