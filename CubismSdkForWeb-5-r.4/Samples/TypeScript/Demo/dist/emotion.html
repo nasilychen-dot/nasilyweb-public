@@ -19,6 +19,7 @@
         .song-station {
             background: rgba(255, 255, 255, 0.9);
             border: 1px solid rgba(255, 255, 255, 0.55);
+            box-shadow: 0 12px 30px rgba(115, 84, 153, 0.14);
         }
         .song-box {
             border: 1px solid #eadbf7;
@@ -28,6 +29,8 @@
         }
         .song-box-small {
             padding: 10px;
+            display: grid;
+            gap: 8px;
         }
         .song-box-large {
             margin-top: 10px;
@@ -48,6 +51,35 @@
             color: #6d5892;
             font-size: 13px;
             margin-top: 8px;
+            line-height: 1.5;
+        }
+        .song-controls {
+            display: grid;
+            gap: 6px;
+            margin-top: 2px;
+        }
+        .song-volume-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #6d5892;
+            font-size: 12px;
+        }
+        .song-volume-row input[type="range"] {
+            flex: 1;
+            accent-color: #7dc4ff;
+        }
+        .song-specific-btn.is-playing,
+        #btn-random-song.is-playing {
+            border-color: #73b8ff;
+            box-shadow: 0 0 0 2px rgba(115, 184, 255, 0.32);
+            transform: translateY(-1px);
+        }
+        #song-response {
+            transition: all 0.22s ease;
+            border: 1px solid rgba(157, 124, 201, 0.26);
+            background: rgba(255, 255, 255, 0.86);
+            color: #5f4c84;
         }
 
         .neon-glow {
@@ -88,7 +120,7 @@
         }
     </style>
   <script type="module" crossorigin src="/assets/main-Dw4L9qdW.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/theme-lVS2rZYz.css">
+  <link rel="stylesheet" crossorigin href="/assets/theme-BgZfvYRf.css">
 </head>
 <body class="single-page layout-page">
     <div id="floating-container"></div>
@@ -167,6 +199,13 @@
                     <h3 class="neon-glow" style="margin-bottom:8px;">🎵 点歌台</h3>
                     <div class="song-box song-box-small">
                         <button class="fun-btn neon-glow" id="btn-random-song" type="button">随机点歌</button>
+                        <div class="song-controls">
+                            <label class="song-volume-row" for="song-volume">
+                                <span>统一音量</span>
+                                <input id="song-volume" type="range" min="0" max="100" step="1" value="45">
+                                <strong id="song-volume-value">45%</strong>
+                            </label>
+                        </div>
                         <div class="song-comment">零帧起手</div>
                     </div>
 

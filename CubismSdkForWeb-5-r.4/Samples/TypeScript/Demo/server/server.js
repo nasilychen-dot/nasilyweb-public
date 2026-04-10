@@ -182,6 +182,26 @@ async function initDatabase() {
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
   `);
 
+  // 站点页脚动态信息（运行天数、访问量、版本、更新时间）
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS site_footer_stats (
+      id TINYINT UNSIGNED NOT NULL,
+      launch_date DATE NOT NULL,
+      total_visits BIGINT UNSIGNED NOT NULL DEFAULT 0,
+      site_version VARCHAR(32) NOT NULL,
+      last_updated DATE NOT NULL,
+      created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+      PRIMARY KEY (id)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+  `);
+
+  await pool.query(
+    `INSERT INTO site_footer_stats (id, launch_date, total_visits, site_version, last_updated)
+     VALUES (1, '2024-01-01', 279, 'v2.4.1', '2024-01-01')
+     ON DUPLICATE KEY UPDATE id = id`
+  );
+
   // 访客点赞记录表（支持访客每条留言最多点赞10次）
   await pool.query(`
     CREATE TABLE IF NOT EXISTS guest_comment_likes (
@@ -235,10 +255,11 @@ function maybeScheduleReconnect(error) {
 
 function getPoolOrReply503(res) {
   if (!pool || !dbReady) {
-    return res.status(503).json({
+    res.status(503).json({
       message: "数据库暂不可用，请稍后重试",
       detail: lastDbError || "数据库正在初始化",
     });
+    return null;
   }
   return pool;
 }
@@ -281,7 +302,7 @@ app.use((req, res, next) => {
     res.header("Access-Control-Allow-Origin", requestOrigin);
     res.header("Vary", "Origin");
   }
-  res.header("Access-Control-Allow-Methods", "GET,POST,DELETE,OPTIONS");
+  res.header("Access-Control-Allow-Methods", "GET,POST,PUT,DELETE,OPTIONS");
   res.header("Access-Control-Allow-Headers", "Content-Type,Authorization,X-User-Id,X-User-Role");
   res.header("Access-Control-Allow-Credentials", "true");
 
@@ -446,6 +467,170 @@ app.get("/api/health", async (_req, res) => {
     lastDbError = error && error.message ? error.message : "数据库不可用";
     connectDatabaseWithRetry();
     res.status(503).json({ ok: false, dbReady: false, error: lastDbError });
+  }
+});
+
+app.get("/api/site/footer", async (_req, res) => {
+  try {
+    const db = getPoolOrReply503(res);
+    if (!db) return;
+
+    const [rows] = await db.query(
+      `SELECT launch_date, total_visits, site_version, last_updated
+       FROM site_footer_stats
+       WHERE id = 1
+       LIMIT 1`
+    );
+
+    if (!rows.length) {
+      return res.status(404).json({ message: "站点页脚配置不存在" });
+    }
+
+    const row = rows[0];
+    const launchDate = new Date(row.launch_date);
+    const now = new Date();
+    const runDays = Math.max(1, Math.floor((now.getTime() - launchDate.getTime()) / 86400000) + 1);
+
+    return res.json({
+      runDays,
+      totalVisits: Number(row.total_visits || 0),
+      siteVersion: String(row.site_version || "v2.4.1"),
+      lastUpdated: String(row.last_updated || "2024-01-01"),
+    });
+  } catch (error) {
+    console.error(error);
+    maybeScheduleReconnect(error);
+    return res.status(500).json({
+      message: "获取页脚信息失败",
+      detail: error && error.message ? error.message : "未知错误",
+    });
+  }
+});
+
+app.post("/api/site/visit", async (_req, res) => {
+  try {
+    const db = getPoolOrReply503(res);
+    if (!db) return;
+
+    await db.query(
+      `UPDATE site_footer_stats
+       SET total_visits = total_visits + 1
+       WHERE id = 1`
+    );
+
+    const [rows] = await db.query(
+      `SELECT launch_date, total_visits, site_version, last_updated
+       FROM site_footer_stats
+       WHERE id = 1
+       LIMIT 1`
+    );
+
+    if (!rows.length) {
+      return res.status(404).json({ message: "站点页脚配置不存在" });
+    }
+
+    const row = rows[0];
+    const launchDate = new Date(row.launch_date);
+    const now = new Date();
+    const runDays = Math.max(1, Math.floor((now.getTime() - launchDate.getTime()) / 86400000) + 1);
+
+    return res.json({
+      runDays,
+      totalVisits: Number(row.total_visits || 0),
+      siteVersion: String(row.site_version || "v2.4.1"),
+      lastUpdated: String(row.last_updated || "2024-01-01"),
+    });
+  } catch (error) {
+    console.error(error);
+    maybeScheduleReconnect(error);
+    return res.status(500).json({
+      message: "记录访问失败",
+      detail: error && error.message ? error.message : "未知错误",
+    });
+  }
+});
+
+app.put("/api/site/footer", async (req, res) => {
+  try {
+    const db = getPoolOrReply503(res);
+    if (!db) return;
+
+    const rawUserId = req.body?.userId ?? req.query?.userId ?? req.headers["x-user-id"];
+    const userRole = String((req.body?.userRole ?? req.query?.userRole ?? req.headers["x-user-role"]) || "")
+      .trim()
+      .toLowerCase();
+    const userId = Number(rawUserId);
+
+    if (!Number.isFinite(userId) || userId <= 0 || userRole !== "admin") {
+      return res.status(403).json({ message: "仅管理员可修改页脚配置" });
+    }
+
+    const [admins] = await db.query(
+      'SELECT id FROM users WHERE id = ? AND role = ? LIMIT 1',
+      [userId, 'admin']
+    );
+    if (admins.length === 0) {
+      return res.status(403).json({ message: "管理员身份无效" });
+    }
+
+    const nextVersion = String(req.body?.siteVersion || '').trim();
+    const nextLastUpdated = String(req.body?.lastUpdated || '').trim();
+    const nextLaunchDate = String(req.body?.launchDate || '').trim();
+
+    const updates = [];
+    const params = [];
+
+    if (nextVersion) {
+      updates.push('site_version = ?');
+      params.push(nextVersion.slice(0, 32));
+    }
+    if (nextLastUpdated) {
+      updates.push('last_updated = ?');
+      params.push(nextLastUpdated);
+    }
+    if (nextLaunchDate) {
+      updates.push('launch_date = ?');
+      params.push(nextLaunchDate);
+    }
+
+    if (!updates.length) {
+      return res.status(400).json({ message: '没有可更新的字段' });
+    }
+
+    params.push(1);
+    await db.query(
+      `UPDATE site_footer_stats
+       SET ${updates.join(', ')}
+       WHERE id = ?`,
+      params
+    );
+
+    const [rows] = await db.query(
+      `SELECT launch_date, total_visits, site_version, last_updated
+       FROM site_footer_stats
+       WHERE id = 1
+       LIMIT 1`
+    );
+
+    const row = rows[0];
+    const launchDate = new Date(row.launch_date);
+    const now = new Date();
+    const runDays = Math.max(1, Math.floor((now.getTime() - launchDate.getTime()) / 86400000) + 1);
+
+    return res.json({
+      ok: true,
+      runDays,
+      totalVisits: Number(row.total_visits || 0),
+      siteVersion: String(row.site_version || 'v2.4.1'),
+      lastUpdated: String(row.last_updated || '2024-01-01'),
+    });
+  } catch (error) {
+    console.error(error);
+    maybeScheduleReconnect(error);
+    return res.status(500).json({
+      message: "更新页脚配置失败",
+      detail: error && error.message ? error.message : "未知错误",
+    });
   }
 });
 

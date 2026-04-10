@@ -153,14 +153,15 @@
             position: absolute;
             left: 30px;
             right: 30px;
-            bottom: 20px;
+            bottom: 138px;
             color: rgba(255, 255, 255, 0.94);
-            font-size: 14px;
-            line-height: 1.6;
+            font-size: 12px;
+            line-height: 1.5;
             text-shadow: 0 1px 4px rgba(0, 0, 0, 0.24);
             z-index: 6;
             pointer-events: none;
             letter-spacing: 0.8px;
+            text-align: center;
         }
 
         .characters-stage {
@@ -638,61 +639,19 @@
             bottom: 12px;
             transform: translateX(-50%);
             z-index: 8;
-            width: min(960px, calc(100% - 24px));
             text-align: center;
-            color: rgba(255, 255, 255, 0.94);
+            color: #3b3b3b;
             font-size: 12px;
             line-height: 1.5;
-            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
-            padding: 10px 12px;
-            border-radius: 20px;
+            text-shadow: none;
+            padding: 6px 12px;
+            border-radius: 12px;
             background: rgba(255, 255, 255, 0.12);
             backdrop-filter: blur(6px);
         }
 
         .compliance-footer p {
             margin: 0;
-        }
-
-        .login-footer-shell {
-            display: grid;
-            gap: 12px;
-        }
-
-        .login-footer-nav-grid {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 16px;
-            text-align: left;
-        }
-
-        .login-footer-group-title {
-            margin: 0 0 8px;
-            font-size: 13px;
-            font-weight: 700;
-        }
-
-        .login-footer-list {
-            list-style: none;
-            margin: 0;
-            padding: 0;
-            display: grid;
-            gap: 6px;
-        }
-
-        .login-footer-link {
-            color: rgba(255, 255, 255, 0.94);
-            text-decoration: none;
-        }
-
-        .login-footer-link.is-placeholder {
-            opacity: 0.72;
-            cursor: default;
-        }
-
-        .login-footer-meta {
-            display: grid;
-            gap: 2px;
         }
 
         @media (max-width: 1200px) {
@@ -719,16 +678,10 @@
                 transform: translate(20px, 18px) scale(0.9);
             }
 
-            .compliance-footer {
-                position: static;
-                transform: none;
-                width: auto;
-                margin: 16px 12px 12px;
-            }
-
-            .login-footer-nav-grid {
-                grid-template-columns: 1fr;
-                text-align: center;
+            .poetic-line {
+                bottom: 124px;
+                font-size: 11px;
+                line-height: 1.4;
             }
         }
     </style>
@@ -858,50 +811,66 @@
         </section>
     </main>
 
-    <div class="compliance-footer" aria-label="站点页脚信息区">
-        <div class="login-footer-shell">
-            <div class="login-footer-nav-grid">
-                <section>
-                    <p class="login-footer-group-title">关于本站</p>
-                    <ul class="login-footer-list">
-                        <li><a class="login-footer-link" href="./about.html">关于我</a></li>
-                        <li><span class="login-footer-link is-placeholder">建站日志</span></li>
-                        <li><span class="login-footer-link is-placeholder">友情链接</span></li>
-                    </ul>
-                </section>
-                <section>
-                    <p class="login-footer-group-title">关注我</p>
-                    <ul class="login-footer-list">
-                        <li><a class="login-footer-link" href="https://github.com/nasilychen-dot/myweb" target="_blank" rel="noreferrer">GitHub</a></li>
-                        <li><span class="login-footer-link is-placeholder">小红书</span></li>
-                        <li><span class="login-footer-link is-placeholder">RSS订阅</span></li>
-                    </ul>
-                </section>
-                <section>
-                    <p class="login-footer-group-title">协议与工具</p>
-                    <ul class="login-footer-list">
-                        <li><span class="login-footer-link is-placeholder">隐私政策</span></li>
-                        <li><span class="login-footer-link is-placeholder">内容协议</span></li>
-                        <li><span class="login-footer-link is-placeholder">站点地图</span></li>
-                    </ul>
-                </section>
-            </div>
-            <div class="login-footer-meta">
-                <p>made by nasily</p>
-                <p>已运行 <span data-site-days>1</span> 天 · 总访问量 <span data-site-visits>1</span> 次</p>
-                <p>备案与认证信息（预留）</p>
-                <p>工信部ICP备案：待补充 | 公安网警备案：待补充</p>
-                <p>网站版本号：v2.4.1 | 最后更新：2024年1月1日</p>
-                <p>© 2025-2026 nasily 保留所有权利</p>
-            </div>
-        </div>
+    <div class="compliance-footer" aria-label="备案与认证信息预留区">
+        <p>made by nasily</p>
+        <p>已运行 <span data-site-days>831</span> 天 · 总访问量 <span data-site-visits>279</span> 次</p>
+        <p>备案与认证信息（预留）</p>
+        <p>工信部ICP备案：待补充 | 公安网警备案：待补充</p>
+        <p>网站版本号：<span data-site-version>v2.4.1</span> | 最后更新：<span data-site-last-updated>2024年1月1日</span></p>
+        <p>© 2025-2026 nasily 保留所有权利</p>
     </div>
 
     <script>
         (function () {
             const API_BASE = '';
             const SESSION_KEY = 'guestbook-session';
-            const siteLaunchDate = new Date('2024-01-01T00:00:00+08:00');
+
+            function formatDateCn(isoDate) {
+                if (!isoDate) return '2024年1月1日';
+                const parts = String(isoDate).split('-');
+                if (parts.length !== 3) return '2024年1月1日';
+                const y = Number(parts[0]);
+                const m = Number(parts[1]);
+                const d = Number(parts[2]);
+                if (!Number.isFinite(y) || !Number.isFinite(m) || !Number.isFinite(d)) {
+                    return '2024年1月1日';
+                }
+                return y + '年' + m + '月' + d + '日';
+            }
+
+            async function syncFooterStats() {
+                try {
+                    const resp = await fetch('/api/site/visit', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        cache: 'no-store'
+                    });
+                    if (!resp.ok) throw new Error('visit api failed');
+                    const data = await resp.json();
+                    const runDays = Number(data.runDays || 1);
+                    const totalVisits = Number(data.totalVisits || 0);
+                    const siteVersion = String(data.siteVersion || 'v2.4.1');
+                    const lastUpdated = formatDateCn(data.lastUpdated);
+
+                    document.querySelectorAll('[data-site-days]').forEach((node) => {
+                        node.textContent = String(runDays);
+                    });
+                    document.querySelectorAll('[data-site-visits]').forEach((node) => {
+                        node.textContent = String(totalVisits);
+                    });
+                    document.querySelectorAll('[data-site-version]').forEach((node) => {
+                        node.textContent = siteVersion;
+                    });
+                    document.querySelectorAll('[data-site-last-updated]').forEach((node) => {
+                        node.textContent = lastUpdated;
+                    });
+                } catch (_error) {
+                    // Keep default values when API is temporarily unavailable.
+                }
+            }
+
+            syncFooterStats();
+
             const msgEl = document.getElementById('auth-msg');
             const stage = document.getElementById('characters-stage');
             const cloud = document.getElementById('char-cloud');
@@ -949,25 +918,6 @@
                 login: false,
                 register: false
             };
-
-            (function initFooterStats() {
-                try {
-                    const today = new Date();
-                    const runDays = Math.max(1, Math.floor((today.getTime() - siteLaunchDate.getTime()) / 86400000) + 1);
-                    let visitCount = parseInt(localStorage.getItem('nasilySiteVisitCount') || localStorage.getItem('neuroVisitCount') || '0', 10);
-                    visitCount += 1;
-                    localStorage.setItem('nasilySiteVisitCount', visitCount.toString());
-                    localStorage.setItem('neuroVisitCount', visitCount.toString());
-                    document.querySelectorAll('[data-site-days]').forEach((node) => {
-                        node.textContent = runDays.toString();
-                    });
-                    document.querySelectorAll('[data-site-visits]').forEach((node) => {
-                        node.textContent = visitCount.toString();
-                    });
-                } catch (_error) {
-                    // ignore footer stats failures on login screen
-                }
-            })();
 
             let mintFloatY = 0;
             const mintFloatStart = performance.now();

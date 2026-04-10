@@ -197,6 +197,51 @@
         const songPlayer = document.getElementById('song-player');
         const randomSongBtn = document.getElementById('btn-random-song');
         const specificSongBtns = document.querySelectorAll('.song-specific-btn');
+        const songVolume = document.getElementById('song-volume');
+        const songVolumeValue = document.getElementById('song-volume-value');
+        const DEFAULT_SONG_VOLUME = 0.45;
+
+        function normalizeVolume(v) {
+          if (!Number.isFinite(v)) return DEFAULT_SONG_VOLUME;
+          return Math.max(0.05, Math.min(1, v));
+        }
+
+        function applySongVolume(v) {
+          const normalized = normalizeVolume(v);
+          if (songPlayer) songPlayer.volume = normalized;
+          if (songVolume) songVolume.value = String(Math.round(normalized * 100));
+          if (songVolumeValue) songVolumeValue.textContent = Math.round(normalized * 100) + '%';
+          try { localStorage.setItem('nasilySongVolume', String(normalized)); } catch (_e) {}
+          return normalized;
+        }
+
+        function resetSongButtonState() {
+          if (randomSongBtn) randomSongBtn.classList.remove('is-playing');
+          if (specificSongBtns && specificSongBtns.length) {
+            specificSongBtns.forEach(function(btn) { btn.classList.remove('is-playing'); });
+          }
+        }
+
+        function showSongMessage(text, type) {
+          if (!songResponse) return;
+          songResponse.textContent = text;
+          songResponse.style.display = 'block';
+          songResponse.style.borderColor = type === 'error' ? 'rgba(206, 72, 72, 0.45)' : 'rgba(124, 170, 230, 0.42)';
+        }
+
+        try {
+          const cachedVolume = Number(localStorage.getItem('nasilySongVolume'));
+          applySongVolume(Number.isFinite(cachedVolume) && cachedVolume > 0 ? cachedVolume : DEFAULT_SONG_VOLUME);
+        } catch (_e) {
+          applySongVolume(DEFAULT_SONG_VOLUME);
+        }
+
+        if (songVolume) {
+          safeBind(songVolume, 'input', function() {
+            const percent = Number(this.value);
+            applySongVolume(percent / 100);
+          });
+        }
 
         const randomTracks = ['bhs','cjmhy','cl','cs','dtp','jw','mzl','qsx','trlq','wb','yyx','zcs'];
 
@@ -223,44 +268,44 @@
 
         function playSong(url, title) {
           if (!songPlayer) {
-            if (songResponse) {
-              songResponse.textContent = '播放控件未找到，请刷新页面重试。';
-              songResponse.style.display = 'block';
-            }
+            showSongMessage('播放控件未找到，请刷新页面重试。', 'error');
             return;
           }
 
           songPlayer.pause();
           songPlayer.src = url;
           songPlayer.style.display = 'block';
+          applySongVolume(Number(songPlayer.volume || DEFAULT_SONG_VOLUME));
           songPlayer.load();
           const playPromise = songPlayer.play();
           if (playPromise && typeof playPromise.catch === 'function') {
             playPromise.catch(function() {
-              if (songResponse) {
-                songResponse.textContent = '已加载：' + title + '。请点击播放器按钮开始播放，或检查浏览器媒体权限。';
-                songResponse.style.display = 'block';
-              }
+              showSongMessage('已加载：' + title + '。请点击播放器按钮开始播放，或检查浏览器媒体权限。', 'error');
             });
           }
 
-          if (songResponse) {
-            songResponse.textContent = '正在播放：' + title;
-            songResponse.style.display = 'block';
-          }
+          showSongMessage('正在播放：' + title, 'ok');
         }
 
         if (songPlayer) {
+          safeBind(songPlayer, 'play', function() {
+            applySongVolume(Number(songPlayer.volume || DEFAULT_SONG_VOLUME));
+          });
+          safeBind(songPlayer, 'ended', function() {
+            resetSongButtonState();
+            showSongMessage('播放结束，欢迎继续点歌。', 'ok');
+          });
           safeBind(songPlayer, 'error', function() {
-            if (songResponse) {
-              songResponse.textContent = '播放失败：资源不存在或浏览器不支持该媒体格式。';
-              songResponse.style.display = 'block';
-            }
+            resetSongButtonState();
+            showSongMessage('播放失败：资源不存在或浏览器不支持该媒体格式。', 'error');
           });
         }
 
         if (randomSongBtn) {
           safeBind(randomSongBtn, 'click', async function() {
+            resetSongButtonState();
+            randomSongBtn.classList.add('is-playing');
+            showSongMessage('正在匹配随机曲目，请稍候...', 'ok');
             const picked = randomTracks[Math.floor(Math.random() * randomTracks.length)];
             const url = await resolveTrackUrl('random', picked);
             playSong(url, '随机曲目：' + picked);
@@ -273,12 +318,12 @@
               const fileName = this.getAttribute('data-file');
               const title = this.textContent || fileName || '未命名曲目';
               if (!fileName) {
-                if (songResponse) {
-                  songResponse.textContent = '歌曲文件配置缺失。';
-                  songResponse.style.display = 'block';
-                }
+                showSongMessage('歌曲文件配置缺失。', 'error');
                 return;
               }
+              resetSongButtonState();
+              this.classList.add('is-playing');
+              showSongMessage('正在加载：' + title + ' ...', 'ok');
               const url = await resolveTrackUrl('specific', fileName);
               playSong(url, title);
             });
@@ -353,46 +398,21 @@
           }
         } catch(e) { console.warn('init funfacts failed', e); }
 
-        const siteStats = (function initSiteStats() {
-          try {
-            const launchDate = new Date('2024-01-01T00:00:00+08:00');
-            const today = new Date();
-            const diffDays = Math.floor((today.getTime() - launchDate.getTime()) / 86400000) + 1;
-            let visitCount = parseInt(localStorage.getItem('nasilySiteVisitCount') || localStorage.getItem('neuroVisitCount') || '0', 10);
-            visitCount += 1;
-            localStorage.setItem('nasilySiteVisitCount', visitCount.toString());
-            localStorage.setItem('neuroVisitCount', visitCount.toString());
-            return {
-              runDays: Math.max(1, diffDays),
-              visitCount: Math.max(1, visitCount)
-            };
-          } catch (e) {
-            return {
-              runDays: 1,
-              visitCount: 1
-            };
-          }
-        })();
-
-        function updateSiteStatDisplays(root) {
-          if (!root || !siteStats) return;
-          root.querySelectorAll('[data-site-days]').forEach(function(node) {
-            node.textContent = siteStats.runDays.toString();
-          });
-          root.querySelectorAll('[data-site-visits]').forEach(function(node) {
-            node.textContent = siteStats.visitCount.toString();
-          });
-          const vc = root.querySelector('#visit-count');
-          if (vc) vc.textContent = siteStats.visitCount.toString();
+        try {
+          let visitCount = parseInt(localStorage.getItem('neuroVisitCount') || '0', 10);
+          visitCount += 1;
+          localStorage.setItem('neuroVisitCount', visitCount.toString());
+          const vc = document.getElementById('visit-count');
+          if (vc) vc.textContent = visitCount.toString();
+        } catch (_e) {
+          // ignore visit counter fallback errors
         }
-
-        updateSiteStatDisplays(document);
       })();
 
       // ensure footer text present and consistent across pages
       (function ensureFooter(){
         try {
-          const footerMarkup = '<div class="footer-shell"><div class="footer-nav-grid"><section class="footer-nav-group"><p class="footer-nav-title">关于本站</p><ul class="footer-nav-list"><li><a class="footer-nav-link" href="./about.html">关于我</a></li><li><span class="footer-nav-link is-placeholder">建站日志</span></li><li><span class="footer-nav-link is-placeholder">友情链接</span></li></ul></section><section class="footer-nav-group"><p class="footer-nav-title">关注我</p><ul class="footer-nav-list"><li><a class="footer-nav-link" href="https://github.com/nasilychen-dot/myweb" target="_blank" rel="noreferrer">GitHub</a></li><li><span class="footer-nav-link is-placeholder">小红书</span></li><li><span class="footer-nav-link is-placeholder">RSS订阅</span></li></ul></section><section class="footer-nav-group"><p class="footer-nav-title">协议与工具</p><ul class="footer-nav-list"><li><span class="footer-nav-link is-placeholder">隐私政策</span></li><li><span class="footer-nav-link is-placeholder">内容协议</span></li><li><span class="footer-nav-link is-placeholder">站点地图</span></li></ul></section></div><div class="footer-meta"><p class="footer-credit">made by nasily</p><p class="site-stats">已运行 <span data-site-days>1</span> 天 · 总访问量 <span data-site-visits>1</span> 次</p><div class="compliance-reserve"><p class="compliance-title">备案与认证信息（预留）</p><p class="compliance-items">工信部ICP备案：待补充 | 公安网警备案：待补充</p><p class="site-version">网站版本号：v2.4.1 | 最后更新：2024年1月1日</p><p class="copyright-note">© 2025-2026 nasily 保留所有权利</p></div></div></div>';
+          const footerMarkup = '<div class="compliance-reserve"><p class="compliance-title">备案与认证信息（预留）</p><p class="compliance-items">工信部ICP备案：待补充 | 公安网警备案：待补充</p></div>';
           // canonical site-footer
           let footer = document.querySelector('.site-footer');
           if (!footer) {
@@ -407,7 +427,6 @@
             document.body.appendChild(footer);
           }
           footer.innerHTML = footerMarkup;
-          updateSiteStatDisplays(footer);
 
           // replace existing footers (.footer or plain footer tags)
           try {
@@ -416,7 +435,6 @@
               try {
                 if (f !== footer) {
                   f.innerHTML = footerMarkup;
-                  updateSiteStatDisplays(f);
                 }
               } catch(e){}
             });
