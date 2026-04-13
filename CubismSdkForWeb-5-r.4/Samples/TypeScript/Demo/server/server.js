@@ -45,6 +45,14 @@ let lastDbError = "";
 let hasCommentUsernameColumn = true;
 const SITE_LAUNCH_AT = new Date("2025-05-15T15:13:00+08:00");
 
+function formatSiteVersion(commitCount) {
+  const safeCount = Number.isFinite(commitCount) && commitCount > 0 ? Math.floor(commitCount) : 0;
+  const segmentA = Math.floor(safeCount / 1000000);
+  const segmentB = Math.floor((safeCount % 1000000) / 1000);
+  const segmentC = safeCount % 1000;
+  return `v2.4.1.${segmentA}.${segmentB}.${segmentC}`;
+}
+
 function getProjectHistoryStats() {
   try {
     const latestCommitDateRaw = execFileSync(
@@ -63,7 +71,7 @@ function getProjectHistoryStats() {
 
     return {
       modificationCount: Number.isFinite(commitCount) ? commitCount : 0,
-      siteVersion: `v2.4.1.${Number.isFinite(commitCount) ? commitCount : 0}`,
+      siteVersion: formatSiteVersion(commitCount),
       lastUpdated: latestCommitDate && Number.isFinite(latestCommitDate.getTime())
         ? latestCommitDate.toISOString()
         : new Date().toISOString(),
@@ -71,7 +79,7 @@ function getProjectHistoryStats() {
   } catch (_error) {
     return {
       modificationCount: 0,
-      siteVersion: "v2.4.1.0",
+      siteVersion: "v2.4.1.0.0.0",
       lastUpdated: new Date().toISOString(),
     };
   }
@@ -549,7 +557,7 @@ app.get("/api/site/footer", async (_req, res) => {
       launchAt: runtimeStats.launchAt,
       modificationCount: projectStats.modificationCount,
       totalVisits: Number(row.total_visits || 0),
-      siteVersion: String(projectStats.siteVersion || "v2.4.1.0"),
+      siteVersion: String(projectStats.siteVersion || "v2.4.1.0.0.0"),
       lastUpdated: String(projectStats.lastUpdated || new Date().toISOString()),
     });
   } catch (error) {
@@ -594,7 +602,7 @@ app.post("/api/site/visit", async (_req, res) => {
       launchAt: runtimeStats.launchAt,
       modificationCount: projectStats.modificationCount,
       totalVisits: Number(row.total_visits || 0),
-      siteVersion: String(projectStats.siteVersion || "v2.4.1.0"),
+      siteVersion: String(projectStats.siteVersion || "v2.4.1.0.0.0"),
       lastUpdated: String(projectStats.lastUpdated || new Date().toISOString()),
     });
   } catch (error) {
