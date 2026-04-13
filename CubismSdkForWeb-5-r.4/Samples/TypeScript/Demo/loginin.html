@@ -856,40 +856,61 @@
                 return y + '年' + m + '月' + d + '日';
             }
 
-            async function syncFooterStats(increaseVisit) {
-                try {
-                    const endpoint = increaseVisit ? '/api/site/visit' : '/api/site/footer';
-                    const method = increaseVisit ? 'POST' : 'GET';
-                    const resp = await fetch(endpoint, {
-                        method,
-                        headers: { 'Content-Type': 'application/json' },
-                        cache: 'no-store'
-                    });
-                    if (!resp.ok) throw new Error('visit api failed');
-                    const data = await resp.json();
-                    const runDays = Number(data.runDays || 1);
-                    const modificationCount = Number(data.modificationCount || 0);
-                    const totalVisits = Number(data.totalVisits || 0);
-                    const siteVersion = String(data.siteVersion || 'v2.4.1');
-                    const lastUpdated = formatDateCn(data.lastUpdated);
+            function getLocalRunDays() {
+                const launchDate = new Date('2024-01-01T00:00:00+08:00');
+                const now = new Date();
+                return Math.max(1, Math.floor((now.getTime() - launchDate.getTime()) / 86400000) + 1);
+            }
 
-                    document.querySelectorAll('[data-site-days]').forEach((node) => {
-                        node.textContent = String(runDays);
-                    });
-                    document.querySelectorAll('[data-modification-count]').forEach((node) => {
-                        node.textContent = String(modificationCount);
-                    });
-                    document.querySelectorAll('[data-site-visits]').forEach((node) => {
-                        node.textContent = String(totalVisits);
-                    });
-                    document.querySelectorAll('[data-site-version]').forEach((node) => {
-                        node.textContent = siteVersion;
-                    });
-                    document.querySelectorAll('[data-site-last-updated]').forEach((node) => {
-                        node.textContent = lastUpdated;
-                    });
+            function applyFooterStats(data) {
+                const runDays = Number(data.runDays || getLocalRunDays());
+                const modificationCount = Number(data.modificationCount || 0);
+                const totalVisits = Number(data.totalVisits || 0);
+                const siteVersion = String(data.siteVersion || 'v2.4.1');
+                const lastUpdated = formatDateCn(data.lastUpdated || '2024-01-01');
+
+                document.querySelectorAll('[data-site-days]').forEach((node) => {
+                    node.textContent = String(runDays);
+                });
+                document.querySelectorAll('[data-modification-count]').forEach((node) => {
+                    node.textContent = String(modificationCount);
+                });
+                document.querySelectorAll('[data-site-visits]').forEach((node) => {
+                    node.textContent = String(totalVisits);
+                });
+                document.querySelectorAll('[data-site-version]').forEach((node) => {
+                    node.textContent = siteVersion;
+                });
+                document.querySelectorAll('[data-site-last-updated]').forEach((node) => {
+                    node.textContent = lastUpdated;
+                });
+            }
+
+            async function syncFooterStats(increaseVisit) {
+                const endpointCandidates = increaseVisit
+                    ? ['/api/site/visit', '/api/site/footer']
+                    : ['/api/site/footer', '/api/site/visit'];
+                try {
+                    for (let i = 0; i < endpointCandidates.length; i += 1) {
+                        const endpoint = endpointCandidates[i];
+                        const method = endpoint.endsWith('/visit') ? 'POST' : 'GET';
+                        try {
+                            const resp = await fetch(endpoint, {
+                                method,
+                                headers: { 'Content-Type': 'application/json' },
+                                cache: 'no-store'
+                            });
+                            if (!resp.ok) continue;
+                            const data = await resp.json();
+                            applyFooterStats(data || {});
+                            return;
+                        } catch (_innerError) {
+                            // try next endpoint candidate
+                        }
+                    }
+                    applyFooterStats({});
                 } catch (_error) {
-                    // Keep default values when API is temporarily unavailable.
+                    applyFooterStats({});
                 }
             }
 
