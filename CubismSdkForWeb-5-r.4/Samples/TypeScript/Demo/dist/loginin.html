@@ -104,8 +104,8 @@
             position: absolute;
             top: 0;
             left: 0;
-            width: min(620px, calc(100% - 44px));
-            transform: translate(22px, 20px) scale(0.94);
+            width: min(420px, calc(100% - 36px));
+            transform: translate(18px, 14px) scale(0.94);
             transform-origin: top left;
             z-index: 5;
         }
@@ -114,18 +114,18 @@
             margin-top: 0;
             width: fit-content;
             max-width: 100%;
-            padding: 14px 26px;
-            font-size: 44px;
+            padding: 5px 12px;
+            font-size: 13px;
             color: #f8f9fa;
             font-weight: 900;
-            letter-spacing: 1.2px;
-            line-height: 1.16;
+            letter-spacing: 0.35px;
+            line-height: 1.2;
             text-align: left;
             text-shadow: 0 0 5px #ff4db8, 0 0 14px #ff4db8, 0 0 28px rgba(255, 77, 184, 0.8);
             animation: pulseBreathing 1.4s infinite alternate;
             background: rgba(255, 255, 255, 0.24);
             border: 1px solid rgba(255, 255, 255, 0.52);
-            border-radius: 20px;
+            border-radius: 12px;
             backdrop-filter: blur(8px);
             box-sizing: border-box;
         }
@@ -140,11 +140,11 @@
         }
 
         .welcome-copy {
-            margin-top: 16px;
+            margin-top: 10px;
             color: rgba(255, 255, 255, 0.95);
-            max-width: 590px;
-            line-height: 1.85;
-            font-size: 18px;
+            max-width: 420px;
+            line-height: 1.6;
+            font-size: 14px;
         }
 
         .poetic-line {
@@ -644,18 +644,21 @@
         .compliance-footer {
             position: fixed;
             left: 50%;
-            bottom: 2px;
+            bottom: 10px;
             transform: translateX(-50%);
             z-index: 8;
             text-align: center;
             color: #3b3b3b;
-            font-size: 12px;
+            font-size: 11px;
             line-height: 1.5;
             text-shadow: none;
-            padding: 6px 12px;
-            border-radius: 12px;
-            background: rgba(255, 255, 255, 0.12);
+            padding: 4px 10px;
+            border-radius: 10px;
+            width: fit-content;
+            max-width: calc(100vw - 24px);
+            background: rgba(255, 255, 255, 0.18);
             backdrop-filter: blur(6px);
+            border: 1px solid rgba(255, 255, 255, 0.36);
         }
 
         .compliance-footer p {
@@ -684,18 +687,24 @@
 
             .hero-copy {
                 width: calc(100% - 28px);
-                transform: translate(14px, 16px) scale(0.88);
+                transform: translate(12px, 12px) scale(0.9);
             }
 
             .welcome-badge {
-                font-size: 34px;
-                padding: 12px 20px;
+                font-size: 10px;
+                padding: 4px 9px;
             }
 
             .welcome-copy {
-                margin-top: 14px;
+                margin-top: 8px;
                 max-width: 100%;
-                font-size: 16px;
+                font-size: 12px;
+            }
+
+            .compliance-footer {
+                bottom: 8px;
+                font-size: 10px;
+                padding: 4px 8px;
             }
 
             .poetic-line {
