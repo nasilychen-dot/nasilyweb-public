@@ -28,7 +28,7 @@ body {
 }
 
 /* Fade transitions for smoother page navigation */
-body { transition: opacity .28s ease; }
+body { transition: opacity .16s ease-out; }
 .fade-out { opacity: 0 !important; }
 
 body::before {

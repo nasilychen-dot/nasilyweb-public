@@ -121,14 +121,51 @@
     // Smooth navigation: intercept top-nav clicks, fade out then navigate
     try {
       const navLinks = document.querySelectorAll('.nav-list a');
+      const prefetchedNav = new Set();
+
+      function normalizeInternalHref(rawHref) {
+        const href = String(rawHref || '').trim();
+        if (!href) return '';
+        if (href.startsWith('#')) return '';
+        if (/^(https?:|mailto:|tel:|javascript:)/i.test(href)) return '';
+        return href;
+      }
+
+      function prefetchPage(href) {
+        const nextHref = normalizeInternalHref(href);
+        if (!nextHref || prefetchedNav.has(nextHref)) return;
+        prefetchedNav.add(nextHref);
+        try {
+          const link = document.createElement('link');
+          link.rel = 'prefetch';
+          link.as = 'document';
+          link.href = nextHref;
+          document.head.appendChild(link);
+        } catch (_e) {
+          // Ignore prefetch capability issues.
+        }
+      }
+
+      // Warm up API connection once so destination pages get faster first paint.
+      try {
+        fetch('/api/health', { method: 'GET', cache: 'no-store' }).catch(function() {});
+      } catch (_e) {
+        // Ignore connectivity warm-up failures.
+      }
+
       navLinks.forEach(function(a){
+        safeBind(a, 'mouseenter', function() { prefetchPage(this.getAttribute('href')); });
+        safeBind(a, 'mousedown', function() { prefetchPage(this.getAttribute('href')); });
+        safeBind(a, 'touchstart', function() { prefetchPage(this.getAttribute('href')); });
         safeBind(a, 'click', function(ev){
           try{
-            const href = this.getAttribute('href');
-            if (!href || href.indexOf('http') === 0) return; // external
+            const href = normalizeInternalHref(this.getAttribute('href'));
+            if (!href) return;
+            if (this.target === '_blank' || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
             ev.preventDefault();
+            prefetchPage(href);
             document.body.classList.add('fade-out');
-            setTimeout(function(){ window.location.href = href; }, 260);
+            setTimeout(function(){ window.location.href = href; }, 120);
           }catch(e){ console.warn('nav click handler failed', e); }
         });
       });
@@ -394,28 +431,22 @@
         try {
           const footerMarkup = '<div class="compliance-reserve"><p class="compliance-title">备案与认证信息（预留）</p><p class="compliance-items">工信部ICP备案：待补充 | 公安网警备案：待补充</p></div>';
 
-          // canonical site-footer
-          let footer = document.querySelector('.site-footer');
+          // Keep a single canonical footer to avoid duplicated covered text under the frame.
+          let footer = document.querySelector('.site-footer') || document.querySelector('.footer') || document.querySelector('footer');
           if (!footer) {
             footer = document.createElement('footer');
-            footer.className = 'site-footer';
-            footer.style.textAlign = 'center';
-            footer.style.padding = '8px 0';
-            footer.style.fontSize = '13px';
-            footer.style.color = '#999';
-            footer.style.width = '100%';
-            footer.style.boxSizing = 'border-box';
             document.body.appendChild(footer);
           }
+          footer.classList.add('site-footer');
           footer.innerHTML = footerMarkup;
 
-          // replace existing footers (.footer or plain footer tags)
+          // Remove any redundant footer nodes so only one text block remains visible.
           try {
-            const others = document.querySelectorAll('.footer, footer');
+            const others = document.querySelectorAll('.site-footer, .footer, footer');
             others.forEach(function(f){
               try {
                 if (f !== footer) {
-                  f.innerHTML = footerMarkup;
+                  f.remove();
                 }
               } catch(e){}
             });
