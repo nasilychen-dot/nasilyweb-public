@@ -890,7 +890,7 @@
             async function syncFooterStats(increaseVisit) {
                 const endpointCandidates = increaseVisit
                     ? ['/api/site/visit', '/api/site/footer']
-                    : ['/api/site/footer', '/api/site/visit'];
+                    : ['/api/site/footer'];
                 try {
                     for (let i = 0; i < endpointCandidates.length; i += 1) {
                         const endpoint = endpointCandidates[i];
