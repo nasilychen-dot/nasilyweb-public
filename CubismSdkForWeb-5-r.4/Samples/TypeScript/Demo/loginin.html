@@ -830,11 +830,11 @@
 
     <div class="compliance-footer" aria-label="备案与认证信息预留区">
         <p>made by nasily</p>
-        <p>已运行 <span data-site-days>831</span> 天 · 已修改 <span data-modification-count>47</span> 次</p>
+        <p>已运行 <span data-site-runtime>0天 00时 00分 00秒</span> · 已修改 <span data-modification-count>47</span> 次</p>
         <p>总访问量 <span data-site-visits>279</span> 次</p>
         <p>备案与认证信息（预留）</p>
         <p>工信部ICP备案：待补充 | 公安网警备案：待补充</p>
-        <p>网站版本号：<span data-site-version>v2.4.1</span> | 最后更新：<span data-site-last-updated>2024年1月1日</span></p>
+        <p>网站版本号：<span data-site-version>v2.4.1.0</span> | 最后更新：<span data-site-last-updated>2025年5月15日 15:13:00</span></p>
         <p>© 2025-2026 nasily 保留所有权利</p>
     </div>
 
@@ -843,34 +843,38 @@
             const API_BASE = '';
             const SESSION_KEY = 'guestbook-session';
 
-            function formatDateCn(isoDate) {
-                if (!isoDate) return '2024年1月1日';
-                const parts = String(isoDate).split('-');
-                if (parts.length !== 3) return '2024年1月1日';
-                const y = Number(parts[0]);
-                const m = Number(parts[1]);
-                const d = Number(parts[2]);
-                if (!Number.isFinite(y) || !Number.isFinite(m) || !Number.isFinite(d)) {
-                    return '2024年1月1日';
-                }
-                return y + '年' + m + '月' + d + '日';
+            function formatDateTimeCn(isoDate) {
+                const dt = isoDate ? new Date(isoDate) : null;
+                if (!dt || Number.isNaN(dt.getTime())) return '2025年5月15日 15:13:00';
+                const y = dt.getFullYear();
+                const m = dt.getMonth() + 1;
+                const d = dt.getDate();
+                const hh = String(dt.getHours()).padStart(2, '0');
+                const mm = String(dt.getMinutes()).padStart(2, '0');
+                const ss = String(dt.getSeconds()).padStart(2, '0');
+                return y + '年' + m + '月' + d + '日 ' + hh + ':' + mm + ':' + ss;
             }
 
-            function getLocalRunDays() {
-                const launchDate = new Date('2024-01-01T00:00:00+08:00');
+            function getLocalRuntimeText() {
+                const launchDate = new Date('2025-05-15T15:13:00+08:00');
                 const now = new Date();
-                return Math.max(1, Math.floor((now.getTime() - launchDate.getTime()) / 86400000) + 1);
+                const elapsedSeconds = Math.max(0, Math.floor((now.getTime() - launchDate.getTime()) / 1000));
+                const days = Math.floor(elapsedSeconds / 86400);
+                const hours = Math.floor((elapsedSeconds % 86400) / 3600);
+                const minutes = Math.floor((elapsedSeconds % 3600) / 60);
+                const seconds = elapsedSeconds % 60;
+                return days + '天 ' + String(hours).padStart(2, '0') + '时 ' + String(minutes).padStart(2, '0') + '分 ' + String(seconds).padStart(2, '0') + '秒';
             }
 
             function applyFooterStats(data) {
-                const runDays = Number(data.runDays || getLocalRunDays());
+                const runtimeText = String(data.runtimeText || getLocalRuntimeText());
                 const modificationCount = Number(data.modificationCount || 0);
                 const totalVisits = Number(data.totalVisits || 0);
-                const siteVersion = String(data.siteVersion || 'v2.4.1');
-                const lastUpdated = formatDateCn(data.lastUpdated || '2024-01-01');
+                const siteVersion = String(data.siteVersion || 'v2.4.1.0');
+                const lastUpdated = formatDateTimeCn(data.lastUpdated || '2025-05-15T15:13:00+08:00');
 
-                document.querySelectorAll('[data-site-days]').forEach((node) => {
-                    node.textContent = String(runDays);
+                document.querySelectorAll('[data-site-runtime]').forEach((node) => {
+                    node.textContent = runtimeText;
                 });
                 document.querySelectorAll('[data-modification-count]').forEach((node) => {
                     node.textContent = String(modificationCount);

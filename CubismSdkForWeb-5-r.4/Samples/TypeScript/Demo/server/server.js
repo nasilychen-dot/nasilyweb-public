@@ -43,12 +43,13 @@ let pool;
 let dbReady = false;
 let lastDbError = "";
 let hasCommentUsernameColumn = true;
+const SITE_LAUNCH_AT = new Date("2025-05-15T15:13:00+08:00");
 
 function getProjectHistoryStats() {
   try {
-    const firstCommitDateRaw = execFileSync(
+    const latestCommitDateRaw = execFileSync(
       "git",
-      ["log", "--reverse", "--format=%cI", "--max-count=1"],
+      ["log", "-1", "--format=%cI"],
       { cwd: path.resolve(appRoot, ".."), encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }
     ).trim();
     const commitCountRaw = execFileSync(
@@ -57,27 +58,42 @@ function getProjectHistoryStats() {
       { cwd: path.resolve(appRoot, ".."), encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }
     ).trim();
 
-    const firstCommitDate = firstCommitDateRaw ? new Date(firstCommitDateRaw) : null;
+    const latestCommitDate = latestCommitDateRaw ? new Date(latestCommitDateRaw) : null;
     const commitCount = Number(commitCountRaw || 0);
-    const now = new Date();
-    const projectDays = firstCommitDate && Number.isFinite(firstCommitDate.getTime())
-      ? Math.max(1, Math.floor((now.getTime() - firstCommitDate.getTime()) / 86400000) + 1)
-      : 1;
 
     return {
-      projectDays,
       modificationCount: Number.isFinite(commitCount) ? commitCount : 0,
-      firstCommitDate: firstCommitDate && Number.isFinite(firstCommitDate.getTime())
-        ? firstCommitDate.toISOString().slice(0, 10)
-        : now.toISOString().slice(0, 10),
+      siteVersion: `v2.4.1.${Number.isFinite(commitCount) ? commitCount : 0}`,
+      lastUpdated: latestCommitDate && Number.isFinite(latestCommitDate.getTime())
+        ? latestCommitDate.toISOString()
+        : new Date().toISOString(),
     };
   } catch (_error) {
     return {
-      projectDays: 1,
       modificationCount: 0,
-      firstCommitDate: new Date().toISOString().slice(0, 10),
+      siteVersion: "v2.4.1.0",
+      lastUpdated: new Date().toISOString(),
     };
   }
+}
+
+function getRuntimeStats() {
+  const now = new Date();
+  const launchAt = Number.isFinite(SITE_LAUNCH_AT.getTime()) ? SITE_LAUNCH_AT : new Date("2025-05-15T15:13:00+08:00");
+  const elapsedSeconds = Math.max(0, Math.floor((now.getTime() - launchAt.getTime()) / 1000));
+  const days = Math.floor(elapsedSeconds / 86400);
+  const hours = Math.floor((elapsedSeconds % 86400) / 3600);
+  const minutes = Math.floor((elapsedSeconds % 3600) / 60);
+  const seconds = elapsedSeconds % 60;
+
+  const runtimeText =
+    `${days}天 ${String(hours).padStart(2, "0")}时 ${String(minutes).padStart(2, "0")}分 ${String(seconds).padStart(2, "0")}秒`;
+
+  return {
+    runDays: Math.max(1, days + 1),
+    runtimeText,
+    launchAt: launchAt.toISOString(),
+  };
 }
 
 async function refreshCommentSchemaFlags() {
@@ -513,7 +529,7 @@ app.get("/api/site/footer", async (_req, res) => {
     if (!db) return;
 
     const [rows] = await db.query(
-      `SELECT launch_date, total_visits, site_version, last_updated
+      `SELECT total_visits
        FROM site_footer_stats
        WHERE id = 1
        LIMIT 1`
@@ -524,19 +540,17 @@ app.get("/api/site/footer", async (_req, res) => {
     }
 
     const row = rows[0];
-    const launchDate = new Date(row.launch_date);
-    const now = new Date();
-    const runDays = Math.max(1, Math.floor((now.getTime() - launchDate.getTime()) / 86400000) + 1);
+    const runtimeStats = getRuntimeStats();
     const projectStats = getProjectHistoryStats();
 
     return res.json({
-      runDays,
-      projectDays: projectStats.projectDays,
+      runDays: runtimeStats.runDays,
+      runtimeText: runtimeStats.runtimeText,
+      launchAt: runtimeStats.launchAt,
       modificationCount: projectStats.modificationCount,
-      projectStartedAt: projectStats.firstCommitDate,
       totalVisits: Number(row.total_visits || 0),
-      siteVersion: String(row.site_version || "v2.4.1"),
-      lastUpdated: String(row.last_updated || "2024-01-01"),
+      siteVersion: String(projectStats.siteVersion || "v2.4.1.0"),
+      lastUpdated: String(projectStats.lastUpdated || new Date().toISOString()),
     });
   } catch (error) {
     console.error(error);
@@ -560,7 +574,7 @@ app.post("/api/site/visit", async (_req, res) => {
     );
 
     const [rows] = await db.query(
-      `SELECT launch_date, total_visits, site_version, last_updated
+      `SELECT total_visits
        FROM site_footer_stats
        WHERE id = 1
        LIMIT 1`
@@ -571,19 +585,17 @@ app.post("/api/site/visit", async (_req, res) => {
     }
 
     const row = rows[0];
-    const launchDate = new Date(row.launch_date);
-    const now = new Date();
-    const runDays = Math.max(1, Math.floor((now.getTime() - launchDate.getTime()) / 86400000) + 1);
+    const runtimeStats = getRuntimeStats();
     const projectStats = getProjectHistoryStats();
 
     return res.json({
-      runDays,
-      projectDays: projectStats.projectDays,
+      runDays: runtimeStats.runDays,
+      runtimeText: runtimeStats.runtimeText,
+      launchAt: runtimeStats.launchAt,
       modificationCount: projectStats.modificationCount,
-      projectStartedAt: projectStats.firstCommitDate,
       totalVisits: Number(row.total_visits || 0),
-      siteVersion: String(row.site_version || "v2.4.1"),
-      lastUpdated: String(row.last_updated || "2024-01-01"),
+      siteVersion: String(projectStats.siteVersion || "v2.4.1.0"),
+      lastUpdated: String(projectStats.lastUpdated || new Date().toISOString()),
     });
   } catch (error) {
     console.error(error);
