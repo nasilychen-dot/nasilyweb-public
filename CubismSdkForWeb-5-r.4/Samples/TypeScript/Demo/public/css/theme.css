@@ -98,9 +98,10 @@ body::before {
   bottom: 2px;
   transform: translateX(-50%);
   z-index: 1200;
-  width: min(960px, calc(100% - 24px));
+  width: auto;
+  max-width: min(680px, calc(100% - 24px));
   text-align: center;
-  padding: 8px 12px;
+  padding: 7px 14px;
   color: #3b3b3b;
   opacity: 0.97;
   font-size: 0.9em;
@@ -172,10 +173,11 @@ body.layout-page.single-page .content {
 @media (max-width:720px) {
   .footer,
   .site-footer {
-    width: calc(100% - 16px);
+    width: auto;
+    max-width: calc(100% - 16px);
     bottom: 2px;
     font-size: 0.84em;
-    padding: 7px 10px;
+    padding: 6px 10px;
   }
 }
 

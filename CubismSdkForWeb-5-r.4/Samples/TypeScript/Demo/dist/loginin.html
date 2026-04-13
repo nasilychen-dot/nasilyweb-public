@@ -4,7 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>欢迎来到 - nasily.cn</title>
-    <link rel="canonical" href="https://www.nasily.cn/loginin.html">
+    <link rel="canonical" href="https://www.nasily.cn/loginin.html">
+
+
     <style>
         :root {
             --rose: #ff8fbd;
@@ -703,7 +705,7 @@
             }
         }
     </style>
-  <link rel="stylesheet" crossorigin href="/assets/theme-DQFoqChN.css">
+  <link rel="stylesheet" crossorigin href="/assets/theme-BHCemR4m.css">
 </head>
 <body class="single-page">
     <div class="bubble-layer" id="bubble-layer"></div>
@@ -829,7 +831,7 @@
 
     <div class="compliance-footer" aria-label="备案与认证信息预留区">
         <p>made by nasily</p>
-        <p>已制作 <span data-project-days>1</span> 天 · 已修改 <span data-modification-count>47</span> 次</p>
+        <p>已运行 <span data-site-days>831</span> 天 · 已修改 <span data-modification-count>47</span> 次</p>
         <p>总访问量 <span data-site-visits>279</span> 次</p>
         <p>备案与认证信息（预留）</p>
         <p>工信部ICP备案：待补充 | 公安网警备案：待补充</p>
@@ -866,14 +868,14 @@
                     });
                     if (!resp.ok) throw new Error('visit api failed');
                     const data = await resp.json();
-                    const projectDays = Number(data.projectDays || data.runDays || 1);
+                    const runDays = Number(data.runDays || 1);
                     const modificationCount = Number(data.modificationCount || 0);
                     const totalVisits = Number(data.totalVisits || 0);
                     const siteVersion = String(data.siteVersion || 'v2.4.1');
                     const lastUpdated = formatDateCn(data.lastUpdated);
 
-                    document.querySelectorAll('[data-project-days]').forEach((node) => {
-                        node.textContent = String(projectDays);
+                    document.querySelectorAll('[data-site-days]').forEach((node) => {
+                        node.textContent = String(runDays);
                     });
                     document.querySelectorAll('[data-modification-count]').forEach((node) => {
                         node.textContent = String(modificationCount);
