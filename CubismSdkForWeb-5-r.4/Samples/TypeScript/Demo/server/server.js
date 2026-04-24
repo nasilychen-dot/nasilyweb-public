@@ -2,6 +2,8 @@
 
 const fs = require("fs");
 const path = require("path");
+const http = require("http");
+const https = require("https");
 const express = require("express");
 const mysql = require("mysql2/promise");
 const dotenv = require("dotenv");
@@ -11,10 +13,30 @@ const { execFileSync } = require("child_process");
 const appRoot = path.resolve(__dirname, "..");
 dotenv.config({ path: path.join(appRoot, ".env") });
 
+function resolveServerPath(value) {
+  if (!value) return "";
+  return path.isAbsolute(value) ? value : path.resolve(appRoot, value);
+}
+
 const app = express();
+app.enable("trust proxy");
 const PORT = Number(process.env.PORT || 3000);
 const HOST = process.env.HOST || "0.0.0.0";
 const ALLOWED_ORIGIN = process.env.ALLOWED_ORIGIN || "*";
+const USE_HTTPS = /^(1|true|yes)$/i.test(String(process.env.HTTPS || process.env.USE_HTTPS || "false"));
+const DEFAULT_HTTPS_KEY_PATH = path.join(appRoot, "cert", "www.nasily.cn.key");
+const DEFAULT_HTTPS_CERT_PATH = path.join(appRoot, "cert", "www.nasily.cn.pem");
+const HTTPS_KEY_PATH = resolveServerPath(
+  String(process.env.HTTPS_KEY_PATH || process.env.SSL_KEY_PATH || DEFAULT_HTTPS_KEY_PATH).trim()
+);
+const HTTPS_CERT_PATH = resolveServerPath(
+  String(process.env.HTTPS_CERT_PATH || process.env.SSL_CERT_PATH || DEFAULT_HTTPS_CERT_PATH).trim()
+);
+const HTTPS_CA_PATH = resolveServerPath(String(process.env.HTTPS_CA_PATH || process.env.SSL_CA_PATH || "").trim());
+const HTTPS_PFX_PATH = resolveServerPath(String(process.env.HTTPS_PFX_PATH || process.env.SSL_PFX_PATH || "").trim());
+const HTTPS_PASSPHRASE = String(process.env.HTTPS_PASSPHRASE || process.env.SSL_PASSPHRASE || "").trim();
+const HTTP_PORT = Number(process.env.HTTP_PORT || (USE_HTTPS ? 80 : PORT));
+const HTTPS_PORT = Number(process.env.HTTPS_PORT || PORT);
 const DB_RETRY_MS = Number(process.env.DB_RETRY_MS || 10000);
 const AUTO_CREATE_DATABASE = /^(1|true|yes)$/i.test(
   String(process.env.AUTO_CREATE_DATABASE || "")
@@ -1260,12 +1282,79 @@ if (fs.existsSync(distPath)) {
   });
 }
 
+function loadHttpsOptions() {
+  const options = {};
+
+  if (HTTPS_PFX_PATH) {
+    if (!fs.existsSync(HTTPS_PFX_PATH)) {
+      throw new Error(`HTTPS PFX 文件不存在：${HTTPS_PFX_PATH}`);
+    }
+    options.pfx = fs.readFileSync(HTTPS_PFX_PATH);
+  } else {
+    if (!HTTPS_KEY_PATH || !HTTPS_CERT_PATH) {
+      throw new Error(
+        "HTTPS 已启用，但未配置 HTTPS_KEY_PATH 与 HTTPS_CERT_PATH。"
+      );
+    }
+    if (!fs.existsSync(HTTPS_KEY_PATH) || !fs.existsSync(HTTPS_CERT_PATH)) {
+      throw new Error(`HTTPS 证书文件不存在：${HTTPS_KEY_PATH} 或 ${HTTPS_CERT_PATH}`);
+    }
+    options.key = fs.readFileSync(HTTPS_KEY_PATH);
+    options.cert = fs.readFileSync(HTTPS_CERT_PATH);
+  }
+
+  if (HTTPS_CA_PATH) {
+    if (!fs.existsSync(HTTPS_CA_PATH)) {
+      throw new Error(`HTTPS CA 链文件不存在：${HTTPS_CA_PATH}`);
+    }
+    options.ca = fs.readFileSync(HTTPS_CA_PATH);
+  }
+
+  if (HTTPS_PASSPHRASE) {
+    options.passphrase = HTTPS_PASSPHRASE;
+  }
+
+  return options;
+}
+
+function createHttpRedirectServer() {
+  if (HTTP_PORT === HTTPS_PORT || !USE_HTTPS) {
+    return null;
+  }
+
+  return http.createServer((req, res) => {
+    const hostHeader = req.headers.host || "www.nasily.cn";
+    const host = hostHeader.replace(/:\d+$/, "");
+    const url = `https://${host}${req.url}`;
+    res.writeHead(301, {
+      Location: url,
+    });
+    res.end();
+  });
+}
+
 async function bootstrap() {
   try {
-    app.listen(PORT, HOST, () => {
-      console.log(`API服务启动成功: http://${HOST}:${PORT}`);
-      connectDatabaseWithRetry();
-    });
+    if (USE_HTTPS) {
+      const httpsOptions = loadHttpsOptions();
+      const httpsServer = https.createServer(httpsOptions, app);
+      httpsServer.listen(HTTPS_PORT, HOST, () => {
+        console.log(`API服务启动成功: https://${HOST}:${HTTPS_PORT}`);
+        connectDatabaseWithRetry();
+      });
+
+      const redirectServer = createHttpRedirectServer();
+      if (redirectServer) {
+        redirectServer.listen(HTTP_PORT, HOST, () => {
+          console.log(`HTTP 重定向服务已启用: http://${HOST}:${HTTP_PORT} -> https://${HOST}:${HTTPS_PORT}`);
+        });
+      }
+    } else {
+      app.listen(PORT, HOST, () => {
+        console.log(`API服务启动成功: http://${HOST}:${PORT}`);
+        connectDatabaseWithRetry();
+      });
+    }
   } catch (error) {
     console.error("启动失败:", error.message);
     process.exit(1);

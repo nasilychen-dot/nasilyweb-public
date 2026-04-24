@@ -1,1 +1,4 @@
 # Intentionally left without exclusions so the full myweb directory can be tracked.
+
+# Ignore local TLS certificate files stored for direct HTTPS listening
+CubismSdkForWeb-5-r.4/Samples/TypeScript/Demo/cert/
