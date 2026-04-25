@@ -429,7 +429,7 @@
       // ensure footer text present and consistent across pages
       (function ensureFooter(){
         try {
-          const footerMarkup = '<div class="compliance-reserve"><p class="compliance-title">备案与认证信息（预留）</p><p class="compliance-items">工信部ICP备案：待补充 | 公安网警备案：待补充</p></div>';
+          const footerMarkup = '<div class="compliance-reserve"><p class="compliance-title">备案与认证信息（预留）</p><p class="compliance-items">沪ICP备2026011206号 | 公安网警备案：待补充</p></div>';
 
           // Keep a single canonical footer to avoid duplicated covered text under the frame.
           let footer = document.querySelector('.site-footer') || document.querySelector('.footer') || document.querySelector('footer');
