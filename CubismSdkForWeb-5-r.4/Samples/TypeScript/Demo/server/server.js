@@ -1345,6 +1345,16 @@ async function bootstrap() {
 
       const redirectServer = createHttpRedirectServer();
       if (redirectServer) {
+        redirectServer.on("error", (error) => {
+          if (error && error.code === "EADDRINUSE") {
+            console.warn(
+              `HTTP 重定向服务未启动：端口 ${HTTP_PORT} 已被占用。HTTPS 服务仍然可用。`
+            );
+          } else {
+            console.error("HTTP 重定向服务启动失败：", error);
+          }
+        });
+
         redirectServer.listen(HTTP_PORT, HOST, () => {
           console.log(`HTTP 重定向服务已启用: http://${HOST}:${HTTP_PORT} -> https://${HOST}:${HTTPS_PORT}`);
         });
