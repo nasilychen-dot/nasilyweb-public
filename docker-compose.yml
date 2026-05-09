@@ -1,0 +1,32 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    ports:
+      - "3000:3000"
+    environment:
+      HTTPS: "false"
+      PORT: "3000"
+      DB_HOST: "rm-cn-8h74pczsl0001wfo.rwlb.rds.aliyuncs.com"
+      DB_PORT: "3306"
+      DB_USER: "nasily"
+      DB_PASSWORD: "9656A54ec77"
+      DB_NAME: "neuro_site"
+      OSS_BUCKET: "myweb-ossbucket"
+      OSS_REGION: "oss-cn-shanghai"
+      OSS_ACCESS_KEY_ID: "LTAI5t6pqaajZ9p34jG65pXT"     
+      OSS_ACCESS_KEY_SECRET: "99RlFu57BMo7YIYZEpGSG6IEU1h4UA"  
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    restart: unless-stopped

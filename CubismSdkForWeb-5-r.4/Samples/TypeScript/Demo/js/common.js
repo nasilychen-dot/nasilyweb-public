@@ -1,4 +1,38 @@
 // Common interactions, decorations and helpers copied from index.html
+async function uploadFileToOSS(file) {
+    try {
+        // 1. 从后端获取上传签名
+        const resp = await fetch('/api/oss/signature');
+        if (!resp.ok) throw new Error('获取签名失败');
+        const sig = await resp.json();
+
+        // 2. 构造 OSS 要求的 FormData
+        const form = new FormData();
+        form.append('OSSAccessKeyId', sig.OSSAccessKeyId);
+        form.append('policy', sig.policy);
+        form.append('Signature', sig.Signature);
+        form.append('key', 'uploads/' + Date.now() + '_' + file.name);
+        form.append('success_action_status', '200');
+        form.append('file', file);
+
+        // 3. 直传到 OSS
+        const uploadResp = await fetch(sig.host, {
+            method: 'POST',
+            body: form
+        });
+        if (uploadResp.ok) {
+            const fileUrl = `https://${sig.bucket}.${sig.region}.aliyuncs.com/${form.get('key')}`;
+            console.log('上传成功:', fileUrl);
+            return fileUrl;
+        } else {
+            throw new Error('上传失败，OSS 返回 ' + uploadResp.status);
+        }
+    } catch (err) {
+        console.error('OSS 上传出错:', err);
+        throw err;
+    }
+}
+
 (function(){
   document.addEventListener('DOMContentLoaded', function() {
     try {

@@ -1282,6 +1282,42 @@ if (fs.existsSync(distPath)) {
   });
 }
 
+// ========== OSS 直传签名接口 ==========
+const OSS = require('ali-oss');
+
+const OSS_BUCKET = process.env.OSS_BUCKET;
+const OSS_REGION = process.env.OSS_REGION;
+const OSS_ACCESS_KEY_ID = process.env.OSS_ACCESS_KEY_ID;
+const OSS_ACCESS_KEY_SECRET = process.env.OSS_ACCESS_KEY_SECRET;
+
+// 检查必要环境变量
+if (!OSS_BUCKET || !OSS_ACCESS_KEY_ID || !OSS_ACCESS_KEY_SECRET) {
+    console.warn('[WARN] OSS 环境变量未配置，/api/oss/signature 将不可用');
+} else {
+    const ossClient = new OSS({
+        region: OSS_REGION,
+        accessKeyId: OSS_ACCESS_KEY_ID,
+        accessKeySecret: OSS_ACCESS_KEY_SECRET,
+        bucket: OSS_BUCKET
+    });
+
+    app.get('/api/oss/signature', (req, res) => {
+        const policy = {
+            expiration: new Date(Date.now() + 60 * 1000).toISOString(),
+            conditions: [
+                ['content-length-range', 0, 1048576000] // 最大 1GB
+            ]
+        };
+        const formData = ossClient.calculatePostSignature(policy);
+        res.json({
+            ...formData,
+            host: `https://${OSS_BUCKET}.${OSS_REGION}.aliyuncs.com`,
+            region: OSS_REGION,
+            bucket: OSS_BUCKET
+        });
+    });
+}
+
 function loadHttpsOptions() {
   const options = {};
 

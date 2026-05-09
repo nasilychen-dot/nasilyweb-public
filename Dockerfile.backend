@@ -1,0 +1,16 @@
+FROM docker.m.daocloud.io/library/node:18-alpine
+
+WORKDIR /app
+
+# 后端仅安装运行时依赖
+RUN echo '{"name":"backend","private":true}' > package.json && \
+    npm install express mysql2 dotenv ali-oss
+
+# 复制整个 server 目录到容器
+COPY CubismSdkForWeb-5-r.4/Samples/TypeScript/Demo/server /app/server
+
+# 复制 .env 可以用于本地测试，但生产环境推荐使用环境变量
+# COPY CubismSdkForWeb-5-r.4/Samples/TypeScript/Demo/.env /app/.env
+
+EXPOSE 3000
+CMD ["node", "server/server.js"]

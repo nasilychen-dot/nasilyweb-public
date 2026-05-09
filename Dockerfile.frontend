@@ -1,0 +1,28 @@
+# 阶段1：Vite 构建
+FROM docker.m.daocloud.io/library/node:18-alpine AS builder
+
+WORKDIR /app
+
+# 把整个前端项目相关文件复制进来（包括 SDK 核心，Vite 构建时可能引用）
+COPY CubismSdkForWeb-5-r.4 /app/CubismSdkForWeb-5-r.4
+
+# 进入 Demo 目录
+WORKDIR /app/CubismSdkForWeb-5-r.4/Samples/TypeScript/Demo
+
+# 安装前端依赖并构建
+RUN npm ci && npm run build
+
+# 阶段2：Nginx 托管
+FROM docker.m.daocloud.io/library/nginx:alpine
+
+# 删掉默认配置
+RUN rm /etc/nginx/conf.d/default.conf
+
+# 复制我们的 nginx 配置（一会创建）
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+
+# 从构建阶段取出 dist 文件放到 Nginx 目录
+COPY --from=builder /app/CubismSdkForWeb-5-r.4/Samples/TypeScript/Demo/dist /usr/share/nginx/html
+
+EXPOSE 80
+CMD ["nginx", "-g", "daemon off;"]
