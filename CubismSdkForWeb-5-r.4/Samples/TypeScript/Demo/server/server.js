@@ -7,6 +7,7 @@ const https = require("https");
 const express = require("express");
 const mysql = require("mysql2/promise");
 const dotenv = require("dotenv");
+const redis = require("redis");
 const crypto = require("crypto");
 const { execFileSync } = require("child_process");
 
@@ -20,6 +21,17 @@ function resolveServerPath(value) {
 
 const app = express();
 app.enable("trust proxy");
+
+// Redis 客户端连接（缓存/会话）
+const redisClient = redis.createClient({
+  url: `redis://${process.env.REDIS_HOST || 'redis'}:${process.env.REDIS_PORT || 6379}`
+});
+redisClient.on('error', (err) => console.error('[Redis] Error:', err));
+(async () => {
+  await redisClient.connect();
+  console.log('[Redis] Connected');
+})();
+
 const PORT = Number(process.env.PORT || 3000);
 const HOST = process.env.HOST || "0.0.0.0";
 const ALLOWED_ORIGIN = process.env.ALLOWED_ORIGIN || "*";
@@ -1281,6 +1293,22 @@ if (fs.existsSync(distPath)) {
     res.sendFile(path.join(distPath, "index.html"));
   });
 }
+
+// 示例缓存接口：演示 Redis 使用
+app.get('/api/cache-demo', async (req, res) => {
+    try {
+        const cached = await redisClient.get('cache-demo-hello');
+        if (cached) {
+            return res.json({ message: cached, source: 'redis' });
+        }
+        const value = 'Hello from Database (simulated)';
+        await redisClient.set('cache-demo-hello', value, { EX: 60 });
+        res.json({ message: value, source: 'database' });
+    } catch (err) {
+        console.error('Redis demo error:', err);
+        res.status(500).json({ error: 'Cache demo failed' });
+    }
+});
 
 // ========== OSS 直传签名接口 ==========
 const OSS = require('ali-oss');

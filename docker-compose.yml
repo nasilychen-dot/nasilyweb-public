@@ -17,8 +17,10 @@ services:
       DB_NAME: "neuro_site"
       OSS_BUCKET: "myweb-ossbucket"
       OSS_REGION: "oss-cn-shanghai"
-      OSS_ACCESS_KEY_ID: "LTAI5t6pqaajZ9p34jG65pXT"     
-      OSS_ACCESS_KEY_SECRET: "99RlFu57BMo7YIYZEpGSG6IEU1h4UA"  
+      OSS_ACCESS_KEY_ID: "LTAI5t6pqaajZ9p34jG65pXT"
+      OSS_ACCESS_KEY_SECRET: "99RlFu57BMo7YIYZEpGSG6IEU1h4UA"
+      REDIS_HOST: "redis"
+      REDIS_PORT: "6379"
     restart: unless-stopped
 
   frontend:
@@ -30,3 +32,14 @@ services:
     depends_on:
       - backend
     restart: unless-stopped
+
+  redis:
+    image: docker.m.daocloud.io/library/redis:alpine
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+
+volumes:
+  redis_data:

@@ -4,7 +4,7 @@ WORKDIR /app
 
 # 后端仅安装运行时依赖
 RUN echo '{"name":"backend","private":true}' > package.json && \
-    npm install express mysql2 dotenv ali-oss
+    npm install express mysql2 dotenv ali-oss redis
 
 # 复制整个 server 目录到容器
 COPY CubismSdkForWeb-5-r.4/Samples/TypeScript/Demo/server /app/server
