@@ -36,6 +36,7 @@ export default defineConfig((env: ConfigEnv): UserConfig => {
           games: path.resolve(__dirname, 'games.html'),
           loginin: path.resolve(__dirname, 'loginin.html'),
           notes: path.resolve(__dirname, 'notes.html'),
+          icp: path.resolve(__dirname, 'icp.html'),
         },
       },
     },
