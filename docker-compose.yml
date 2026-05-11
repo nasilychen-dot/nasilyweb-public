@@ -29,9 +29,23 @@ services:
       dockerfile: Dockerfile.frontend
     ports:
       - "80:80"
+      - "443:443"
     depends_on:
       - backend
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf
+      - certbot-etc:/etc/letsencrypt
+      - certbot-var:/var/www/certbot
     restart: unless-stopped
+
+  certbot:
+    image: certbot/certbot
+    depends_on:
+      - frontend
+    volumes:
+      - certbot-etc:/etc/letsencrypt
+      - certbot-var:/var/www/certbot
+    command: certonly --webroot -w /var/www/certbot -d nasily.cn -d www.nasily.cn --email youremail@example.com --agree-tos --no-eff-email --dry-run
 
   redis:
     image: docker.m.daocloud.io/library/redis:alpine
@@ -43,3 +57,5 @@ services:
 
 volumes:
   redis_data:
+  certbot-etc:
+  certbot-var:
