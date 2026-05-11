@@ -33,7 +33,7 @@ services:
     volumes:
       - ./nginx.conf:/etc/nginx/conf.d/default.conf
       - certbot-etc:/etc/letsencrypt
-      - certbot-var:/var/www/certbot
+      - certbot-webroot:/var/www/certbot
     restart: unless-stopped
 
   certbot:
@@ -42,7 +42,7 @@ services:
       - frontend
     volumes:
       - certbot-etc:/etc/letsencrypt
-      - certbot-var:/var/www/certbot
+      - certbot-webroot:/var/www/certbot
     command: certonly --webroot -w /var/www/certbot -d nasily.cn -d www.nasily.cn --email youremail@example.com --agree-tos --no-eff-email --dry-run
 
   redis:
@@ -56,4 +56,4 @@ services:
 volumes:
   redis_data:
   certbot-etc:
-  certbot-var:
+  certbot-webroot:
