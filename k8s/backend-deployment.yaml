@@ -1,0 +1,60 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+  namespace: myweb
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: backend
+  template:
+    metadata:
+      labels:
+        app: backend
+    spec:
+      containers:
+      - name: backend
+        image: myweb-backend:latest
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 3000
+        env:
+        - name: HTTPS
+          value: "false"
+        - name: PORT
+          value: "3000"
+        - name: DB_HOST
+          value: "rm-cn-8h74pczsl0001wfo.rwlb.rds.aliyuncs.com"
+        - name: DB_PORT
+          value: "3306"
+        - name: DB_USER
+          value: "nasily"
+        - name: DB_PASSWORD
+          value: "9656A54ec77"
+        - name: DB_NAME
+          value: "neuro_site"
+        - name: REDIS_HOST
+          value: "redis"
+        - name: REDIS_PORT
+          value: "6379"
+        - name: OSS_BUCKET
+          value: "myweb-ossbucket"
+        - name: OSS_REGION
+          value: "oss-cn-shanghai"
+        - name: OSS_ACCESS_KEY_ID
+          value: "LTAI5t6pqaajZ9p34jG65pXT"
+        - name: OSS_ACCESS_KEY_SECRET
+          value: "99RlFu57BMo7YIYZEpGSG6IEU1h4UA"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend
+  namespace: myweb
+spec:
+  selector:
+    app: backend
+  ports:
+  - port: 3000
+    targetPort: 3000
