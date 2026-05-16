@@ -15,7 +15,8 @@ spec:
     spec:
       containers:
       - name: frontend
-        image: myweb-frontend:latest
+        image: registry.cn-shanghai.aliyuncs.com/nasily-web/myweb-frontend:latest
+      imagePullPolicy: Always
         imagePullPolicy: IfNotPresent
         ports:
         - containerPort: 80
