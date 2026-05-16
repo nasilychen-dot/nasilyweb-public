@@ -18,8 +18,8 @@ docker compose build
 # 4. 给镜像打上带版本号的标签
 echo ">>> 为镜像打标签..."
 # 如果你的 compose 定义里没有 image 字段，调整下面的镜像名为实际镜像名
-docker tag myweb-backend:latest myweb-backend:$GIT_HASH || true
-docker tag myweb-frontend:latest myweb-frontend:$GIT_HASH || true
+docker tag myweb-backend:latest crpi-ccuo15wr1boyxim9.cn-shanghai.personal.cr.aliyuncs.com/nasily-web/myweb-backend:$GIT_HASH || true
+docker tag myweb-frontend:latest crpi-ccuo15wr1boyxim9.cn-shanghai.personal.cr.aliyuncs.com/nasily-web/myweb-frontend:$GIT_HASH || true
 
 # 5. 更新 Kubernetes Deployment 的镜像
 echo ">>> 更新后端 Deployment..."

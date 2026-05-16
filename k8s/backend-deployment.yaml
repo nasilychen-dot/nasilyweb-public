@@ -17,7 +17,7 @@ spec:
       - name: acr-auth
       containers:
       - name: backend
-        image: registry.cn-shanghai.aliyuncs.com/nasily-web/myweb-backend:latest
+        image: crpi-ccuo15wr1boyxim9.cn-shanghai.personal.cr.aliyuncs.com/nasily-web/myweb-backend:latest
         imagePullPolicy: Always
         ports:
         - containerPort: 3000
