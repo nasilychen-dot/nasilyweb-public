@@ -13,6 +13,8 @@ spec:
       labels:
         app: frontend
     spec:
+      imagePullSecrets:
+      - name: acr-auth
       containers:
       - name: frontend
         image: registry.cn-shanghai.aliyuncs.com/nasily-web/myweb-frontend:latest

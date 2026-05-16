@@ -13,6 +13,8 @@ spec:
       labels:
         app: backend
     spec:
+      imagePullSecrets:
+      - name: acr-auth
       containers:
       - name: backend
         image: registry.cn-shanghai.aliyuncs.com/nasily-web/myweb-backend:latest
