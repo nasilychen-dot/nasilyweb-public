@@ -5,9 +5,6 @@ on:
     branches: [ main ]
 
 env:
-  ACR_REGISTRY: ${{ secrets.ACR_REGISTRY }}
-  ACR_NAMESPACE: ${{ secrets.ACR_NAMESPACE }}
-  # 注意：镜像名称的前端和后端需与 K8s Deployment 中一致
   BACKEND_IMAGE: myweb-backend
   FRONTEND_IMAGE: myweb-frontend
 
@@ -28,8 +25,7 @@ jobs:
 
       - name: Build backend image
         run: |
-          docker build -f Dockerfile.backend \
-            -t ${{ secrets.ACR_REGISTRY }}/${{ secrets.ACR_NAMESPACE }}/${{ env.BACKEND_IMAGE }}:${{ steps.vars.outputs.GIT_HASH }} .
+          docker build -f Dockerfile.backend -t ${{ secrets.ACR_REGISTRY }}/${{ secrets.ACR_NAMESPACE }}/${{ env.BACKEND_IMAGE }}:${{ steps.vars.outputs.GIT_HASH }} .
 
       - name: Push backend image to ACR
         run: |
@@ -37,37 +33,24 @@ jobs:
 
       - name: Build frontend image
         run: |
-          docker build -f Dockerfile.frontend \
-            -t ${{ secrets.ACR_REGISTRY }}/${{ secrets.ACR_NAMESPACE }}/${{ env.FRONTEND_IMAGE }}:${{ steps.vars.outputs.GIT_HASH }} .
+          docker build -f Dockerfile.frontend -t ${{ secrets.ACR_REGISTRY }}/${{ secrets.ACR_NAMESPACE }}/${{ env.FRONTEND_IMAGE }}:${{ steps.vars.outputs.GIT_HASH }} .
 
       - name: Push frontend image to ACR
         run: |
           docker push ${{ secrets.ACR_REGISTRY }}/${{ secrets.ACR_NAMESPACE }}/${{ env.FRONTEND_IMAGE }}:${{ steps.vars.outputs.GIT_HASH }}
 
-      - name: Save ECS private key
-        run: |
-          mkdir -p ~/.ssh
-          echo "${{ secrets.ECS_PRIVATE_KEY }}" > ~/.ssh/id_rsa
-          chmod 600 ~/.ssh/id_rsa
-
-      - name: Configure SSH client
-        run: |
-          mkdir -p ~/.ssh
-          cat > ~/.ssh/config <<EOF
-Host ecs-host
-    HostName ${{ secrets.ECS_HOST }}
-    User root
-    IdentityFile ~/.ssh/id_rsa
-    HostKeyAlgorithms +ssh-rsa,ssh-ed25519
-    PubkeyAcceptedKeyTypes +ssh-rsa
-    StrictHostKeyChecking yes
-EOF
-
-      - name: Add ECS host key to known_hosts
-        run: |
-          mkdir -p ~/.ssh
-          ssh-keyscan -H ${{ secrets.ECS_HOST }} >> ~/.ssh/known_hosts
-
-      - name: Deploy via SSH (bare ssh)
-        run: |
-          ssh -o StrictHostKeyChecking=yes ecs-host "set -e; cd /root/myweb && git pull origin main && kubectl -n myweb set image deployment/backend backend=${{ secrets.ACR_REGISTRY }}/${{ secrets.ACR_NAMESPACE }}/${{ env.BACKEND_IMAGE }}:${{ steps.vars.outputs.GIT_HASH }} && kubectl -n myweb set image deployment/frontend frontend=${{ secrets.ACR_REGISTRY }}/${{ secrets.ACR_NAMESPACE }}/${{ env.FRONTEND_IMAGE }}:${{ steps.vars.outputs.GIT_HASH }} && kubectl -n myweb rollout status deployment/backend --timeout=120s && kubectl -n myweb rollout status deployment/frontend --timeout=120s"
+      - name: Setup SSH and deploy to ECS
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.ECS_HOST }}
+          username: root
+          key: ${{ secrets.ECS_PRIVATE_KEY }}
+          command_timeout: 10m
+          script: |
+            set -e
+            cd /root/myweb || exit 1
+            git pull origin main
+            kubectl -n myweb set image deployment/backend backend=${{ secrets.ACR_REGISTRY }}/${{ secrets.ACR_NAMESPACE }}/${{ env.BACKEND_IMAGE }}:${{ steps.vars.outputs.GIT_HASH }}
+            kubectl -n myweb set image deployment/frontend frontend=${{ secrets.ACR_REGISTRY }}/${{ secrets.ACR_NAMESPACE }}/${{ env.FRONTEND_IMAGE }}:${{ steps.vars.outputs.GIT_HASH }}
+            kubectl -n myweb rollout status deployment/backend --timeout=120s
+            kubectl -n myweb rollout status deployment/frontend --timeout=120s
