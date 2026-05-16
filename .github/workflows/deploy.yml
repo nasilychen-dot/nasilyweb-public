@@ -44,13 +44,17 @@ jobs:
         run: |
           docker push ${{ secrets.ACR_REGISTRY }}/${{ secrets.ACR_NAMESPACE }}/${{ env.FRONTEND_IMAGE }}:${{ steps.vars.outputs.GIT_HASH }}
 
+      - name: Add ECS host key to known_hosts
+        run: |
+          mkdir -p ~/.ssh
+          ssh-keyscan -H ${{ secrets.ECS_HOST }} >> ~/.ssh/known_hosts
+
       - name: Deploy to Kubernetes via SSH
         uses: appleboy/ssh-action@v1.0.3
         with:
           host: ${{ secrets.ECS_HOST }}
           username: root
           key: ${{ secrets.ECS_PRIVATE_KEY }}
-          hostkey: false
           command_timeout: 10m
           script: |
             set -e
