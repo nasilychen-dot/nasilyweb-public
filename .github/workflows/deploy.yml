@@ -1,19 +1,58 @@
-name: Deploy to ECS
+name: Build and Deploy to Kubernetes
 
 on:
   push:
     branches: [ main ]
 
+env:
+  ACR_REGISTRY: ${{ secrets.ACR_REGISTRY }}
+  ACR_NAMESPACE: ${{ secrets.ACR_NAMESPACE }}
+  # 注意：镜像名称的前端和后端需与 K8s Deployment 中一致
+  BACKEND_IMAGE: myweb-backend
+  FRONTEND_IMAGE: myweb-frontend
+
 jobs:
-  deploy:
+  build-and-deploy:
     runs-on: ubuntu-latest
     steps:
-      - name: Execute deploy script on ECS via SSH
-        uses: appleboy/ssh-action@v0.1.10
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set short git commit SHA
+        id: vars
+        run: echo "GIT_HASH=$(git rev-parse --short HEAD)" >> $GITHUB_OUTPUT
+
+      - name: Log in to Alibaba Cloud ACR
+        run: |
+          echo "${{ secrets.ACR_PASSWORD }}" | docker login -u ${{ secrets.ACR_USERNAME }} --password-stdin ${{ secrets.ACR_REGISTRY }}
+
+      - name: Build backend image
+        run: |
+          docker build -f Dockerfile.backend -t $ACR_REGISTRY/$ACR_NAMESPACE/$BACKEND_IMAGE:${{ steps.vars.outputs.GIT_HASH }} .
+
+      - name: Build frontend image
+        run: |
+          docker build -f Dockerfile.frontend -t $ACR_REGISTRY/$ACR_NAMESPACE/$FRONTEND_IMAGE:${{ steps.vars.outputs.GIT_HASH }} .
+
+      - name: Push backend image to ACR
+        run: |
+          docker push $ACR_REGISTRY/$ACR_NAMESPACE/$BACKEND_IMAGE:${{ steps.vars.outputs.GIT_HASH }}
+
+      - name: Push frontend image to ACR
+        run: |
+          docker push $ACR_REGISTRY/$ACR_NAMESPACE/$FRONTEND_IMAGE:${{ steps.vars.outputs.GIT_HASH }}
+
+      - name: Deploy to Kubernetes via SSH
+        uses: appleboy/ssh-action@v1.0.3
         with:
           host: ${{ secrets.ECS_HOST }}
           username: root
-          password: ${{ secrets.ECS_PASSWORD }}
+          key: ${{ secrets.ECS_PRIVATE_KEY }}
           script: |
+            set -e
             cd /root/myweb
-            ./deploy-update.sh
+            git pull origin main
+            kubectl -n myweb set image deployment/backend backend=${{ secrets.ACR_REGISTRY }}/${{ secrets.ACR_NAMESPACE }}/myweb-backend:${{ steps.vars.outputs.GIT_HASH }}
+            kubectl -n myweb set image deployment/frontend frontend=${{ secrets.ACR_REGISTRY }}/${{ secrets.ACR_NAMESPACE }}/myweb-frontend:${{ steps.vars.outputs.GIT_HASH }}
+            kubectl -n myweb rollout status deployment/backend --timeout=120s
+            kubectl -n myweb rollout status deployment/frontend --timeout=120s
