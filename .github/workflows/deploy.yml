@@ -26,8 +26,8 @@ jobs:
         uses: docker/login-action@v3
         with:
           registry: ${{ secrets.ACR_REGISTRY }}
-          username: ${{ secrets.ACR_USERNAME }}
-          password: ${{ secrets.ACR_PASSWORD }}
+          username: ${{ secrets.ACR_ACCESS_KEY_ID }}
+          password: ${{ secrets.ACR_ACCESS_KEY_SECRET }}
 
       - name: Build backend image
         run: |
