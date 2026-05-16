@@ -9,8 +9,8 @@ COPY CubismSdkForWeb-5-r.4 /app/CubismSdkForWeb-5-r.4
 # 进入 Demo 目录
 WORKDIR /app/CubismSdkForWeb-5-r.4/Samples/TypeScript/Demo
 
-# 安装前端依赖并构建
-RUN npm ci && npm run build
+# 安装前端依赖并构建（使用生产构建以保证静态页面更新正确）
+RUN npm ci && npm run build:prod
 
 # 阶段2：Nginx 托管
 FROM docker.m.daocloud.io/library/nginx:alpine
