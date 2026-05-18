@@ -61,13 +61,16 @@ data:
     auth_enabled: false
     server:
       http_listen_port: 3100
-    ingester:
-      lifecycler:
-        address: 127.0.0.1
-        ring:
-          kvstore:
-            store: inmemory
-          replication_factor: 1
+      log_level: info
+    common:
+      path_prefix: /loki
+      storage:
+        filesystem:
+          directory: /loki/chunks
+      replication_factor: 1
+      ring:
+        kvstore:
+          store: inmemory
     schema_config:
       configs:
         - from: 2020-10-24
