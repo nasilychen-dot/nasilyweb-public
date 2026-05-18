@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
       - name: grafana
-        image: grafana/grafana:9.5.12
+        image: docker.m.daocloud.io/grafana/grafana:9.5.12
         ports:
           - containerPort: 3000
         env:

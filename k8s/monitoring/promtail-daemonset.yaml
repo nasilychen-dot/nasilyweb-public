@@ -15,7 +15,7 @@ spec:
       serviceAccountName: promtail
       containers:
       - name: promtail
-        image: grafana/promtail:2.8.4
+        image: docker.m.daocloud.io/grafana/promtail:2.8.4
         args:
           - -config.file=/etc/promtail/promtail.yaml
         volumeMounts:
