@@ -62,6 +62,7 @@ jobs:
             kubectl -n myweb rollout restart deployment/grafana
             kubectl -n myweb rollout restart deployment/jaeger
             kubectl -n myweb rollout restart deployment/loki
+            kubectl -n ingress-nginx rollout restart deployment ingress-nginx-controller
             kubectl -n myweb rollout status deployment/backend --timeout=120s
             kubectl -n myweb rollout status deployment/frontend --timeout=120s
             kubectl -n myweb rollout status deployment/grafana --timeout=120s

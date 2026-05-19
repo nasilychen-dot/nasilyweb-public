@@ -23,10 +23,10 @@ docker tag myweb-frontend:latest crpi-ccuo15wr1boyxim9.cn-shanghai.personal.cr.a
 
 # 5. 更新 Kubernetes Deployment 的镜像
 echo ">>> 更新后端 Deployment..."
-kubectl -n myweb set image deployment/backend backend=myweb-backend:$GIT_HASH
+kubectl -n myweb set image deployment/backend backend=crpi-ccuo15wr1boyxim9.cn-shanghai.personal.cr.aliyuncs.com/nasily-web/myweb-backend:$GIT_HASH
 
 echo ">>> 更新前端 Deployment..."
-kubectl -n myweb set image deployment/frontend frontend=myweb-frontend:$GIT_HASH
+kubectl -n myweb set image deployment/frontend frontend=crpi-ccuo15wr1boyxim9.cn-shanghai.personal.cr.aliyuncs.com/nasily-web/myweb-frontend:$GIT_HASH
 
 # 6. 等待滚动更新完成
 echo ">>> 等待后端更新完成..."
