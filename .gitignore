@@ -2,3 +2,9 @@
 
 # Ignore local TLS certificate files stored for direct HTTPS listening
 CubismSdkForWeb-5-r.4/Samples/TypeScript/Demo/cert/
+
+# Terraform local state and sensitive variables
+terraform.tfvars
+*.tfstate
+*.tfstate.*
+.terraform/
