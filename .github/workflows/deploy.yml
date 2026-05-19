@@ -50,11 +50,13 @@ jobs:
             set -e
             cd /root/myweb || exit 1
             git pull origin main
-            kubectl -n myweb set image deployment/backend backend=${{ secrets.ACR_REGISTRY }}/${{ secrets.ACR_NAMESPACE }}/${{ env.BACKEND_IMAGE }}:${{ steps.vars.outputs.GIT_HASH }}
-            kubectl -n myweb set image deployment/frontend frontend=${{ secrets.ACR_REGISTRY }}/${{ secrets.ACR_NAMESPACE }}/${{ env.FRONTEND_IMAGE }}:${{ steps.vars.outputs.GIT_HASH }}
+            # Apply manifests first so they don't overwrite the updated images
             kubectl -n myweb apply -f k8s/nginx-configmap.yaml
             kubectl -n myweb apply -f k8s/ingress.yaml
             kubectl -n myweb apply -f k8s/backend-deployment.yaml -f k8s/frontend-deployment.yaml
+            # Update deployments to the newly built images (after manifests applied)
+            kubectl -n myweb set image deployment/backend backend=${{ secrets.ACR_REGISTRY }}/${{ secrets.ACR_NAMESPACE }}/${{ env.BACKEND_IMAGE }}:${{ steps.vars.outputs.GIT_HASH }}
+            kubectl -n myweb set image deployment/frontend frontend=${{ secrets.ACR_REGISTRY }}/${{ secrets.ACR_NAMESPACE }}/${{ env.FRONTEND_IMAGE }}:${{ steps.vars.outputs.GIT_HASH }}
             kubectl -n myweb apply -f k8s/monitoring/grafana-deployment.yaml -f k8s/monitoring/monitoring-ingress.yaml -f k8s/monitoring/jaeger-deployment.yaml -f k8s/monitoring/jaeger-ingress.yaml -f k8s/monitoring/loki-deployment.yaml -f k8s/monitoring/prometheus-config.yaml -f k8s/monitoring/prometheus-deployment.yaml -f k8s/monitoring/promtail-daemonset.yaml -f k8s/monitoring/node-exporter.yaml
             kubectl -n myweb rollout restart deployment/frontend
             kubectl -n myweb rollout restart deployment/grafana
