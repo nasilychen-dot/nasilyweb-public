@@ -29,6 +29,9 @@ RUN chmod +x /docker-entrypoint.sh
 
 # 从构建阶段取出 dist 文件放到 Nginx 目录
 COPY --from=builder /app/CubismSdkForWeb-5-r.4/Samples/TypeScript/Demo/dist /usr/share/nginx/html
+COPY --from=builder /app/CubismSdkForWeb-5-r.4/Samples/TypeScript/Demo/grafana.html /usr/share/nginx/html/grafana.html
+COPY --from=builder /app/CubismSdkForWeb-5-r.4/Samples/TypeScript/Demo/icp.html /usr/share/nginx/html/icp.html
+COPY --from=builder /app/CubismSdkForWeb-5-r.4/Samples/TypeScript/Demo/loginin.html /usr/share/nginx/html/loginin.html
 
 EXPOSE 80 443
 ENTRYPOINT ["/docker-entrypoint.sh"]
