@@ -8,3 +8,8 @@ terraform.tfvars
 *.tfstate
 *.tfstate.*
 .terraform/
+
+# Local env files and private configs
+.env
+**/.env
+CubismSdkForWeb-5-r.4/Samples/TypeScript/Demo/.env

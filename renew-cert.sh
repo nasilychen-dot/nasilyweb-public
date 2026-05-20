@@ -16,7 +16,7 @@ docker compose run --rm certbot certonly --webroot \
   -d www.nasily.cn \
   -d grafana.nasily.cn \
   -d jaeger.nasily.cn \
-  --email m18217225575@163.com \
+  --email "${CERTBOT_EMAIL:-your-email@example.com}" \
   --agree-tos \
   --no-eff-email \
   --cert-name nasily.cn \

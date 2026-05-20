@@ -322,14 +322,14 @@ c010732 - feat: 瀹屾暣鐨勭敤鎴疯璇佸拰鏉冮檺绯荤粺 - 涓夋�
 ### 鐜閰嶇疆
 ```
 .env 閰嶇疆绀轰緥锛?
-RDS_HOST=rm-cn-8h74pczsl0001wfo.rwlb.rds.aliyuncs.com
+RDS_HOST=your-db-host
 RDS_PORT=3306
-RDS_USER=nasily
-RDS_PASSWORD=9656A54ec77
+RDS_USER=your-db-user
+RDS_PASSWORD=your-db-password
 RDS_DATABASE=neuro_site
 PORT=5000
 HOST=0.0.0.0
-ALLOWED_ORIGIN=http://localhost:5000,http://8.136.31.7:5000
+ALLOWED_ORIGIN=http://localhost:5000,http://your-domain:5000
 ```
 
 ---

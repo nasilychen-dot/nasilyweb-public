@@ -8,17 +8,17 @@ services:
     environment:
       HTTPS: "false"
       PORT: "3000"
-      DB_HOST: "rm-cn-8h74pczsl0001wfo.rwlb.rds.aliyuncs.com"
-      DB_PORT: "3306"
-      DB_USER: "nasily"
-      DB_PASSWORD: "9656A54ec77"
-      DB_NAME: "neuro_site"
-      OSS_BUCKET: "myweb-ossbucket"
-      OSS_REGION: "oss-cn-shanghai"
-      OSS_ACCESS_KEY_ID: "LTAI5t6pqaajZ9p34jG65pXT"
-      OSS_ACCESS_KEY_SECRET: "99RlFu57BMo7YIYZEpGSG6IEU1h4UA"
-      REDIS_HOST: "redis"
-      REDIS_PORT: "6379"
+      DB_HOST: "${DB_HOST}"
+      DB_PORT: "${DB_PORT:-3306}"
+      DB_USER: "${DB_USER}"
+      DB_PASSWORD: "${DB_PASSWORD}"
+      DB_NAME: "${DB_NAME}"
+      OSS_BUCKET: "${OSS_BUCKET}"
+      OSS_REGION: "${OSS_REGION}"
+      OSS_ACCESS_KEY_ID: "${OSS_ACCESS_KEY_ID}"
+      OSS_ACCESS_KEY_SECRET: "${OSS_ACCESS_KEY_SECRET}"
+      REDIS_HOST: "${REDIS_HOST:-redis}"
+      REDIS_PORT: "${REDIS_PORT:-6379}"
     restart: unless-stopped
 
   frontend:
@@ -43,7 +43,7 @@ services:
     volumes:
       - certbot-etc:/etc/letsencrypt
       - certbot-webroot:/var/www/certbot
-    command: certonly --webroot -w /var/www/certbot -d nasily.cn -d www.nasily.cn -d grafana.nasily.cn -d jaeger.nasily.cn --email m18217225575@163.com --agree-tos --no-eff-email --cert-name nasily.cn --non-interactive
+    command: certonly --webroot -w /var/www/certbot -d nasily.cn -d www.nasily.cn -d grafana.nasily.cn -d jaeger.nasily.cn --email "${CERTBOT_EMAIL:-your-email@example.com}" --agree-tos --no-eff-email --cert-name nasily.cn --non-interactive
 
   redis:
     image: docker.m.daocloud.io/library/redis:alpine

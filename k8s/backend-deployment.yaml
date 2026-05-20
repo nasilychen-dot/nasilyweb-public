@@ -27,13 +27,13 @@ spec:
         - name: PORT
           value: "3000"
         - name: DB_HOST
-          value: "rm-cn-8h74pczsl0001wfo.rwlb.rds.aliyuncs.com"
+          value: "your-db-host"
         - name: DB_PORT
           value: "3306"
         - name: DB_USER
-          value: "nasily"
+          value: "your-db-user"
         - name: DB_PASSWORD
-          value: "9656A54ec77"
+          value: "your-db-password"
         - name: DB_NAME
           value: "neuro_site"
         - name: REDIS_HOST
@@ -45,9 +45,9 @@ spec:
         - name: OSS_REGION
           value: "oss-cn-shanghai"
         - name: OSS_ACCESS_KEY_ID
-          value: "LTAI5t6pqaajZ9p34jG65pXT"
+          value: "your-access-key-id"
         - name: OSS_ACCESS_KEY_SECRET
-          value: "99RlFu57BMo7YIYZEpGSG6IEU1h4UA"
+          value: "your-access-key-secret"
 ---
 apiVersion: v1
 kind: Service

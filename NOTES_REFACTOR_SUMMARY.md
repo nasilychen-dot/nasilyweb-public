@@ -166,8 +166,8 @@ pm2 startup systemd -u root --hp /root
   - 鏂板锛氬敮涓€绾︽潫 `UNIQUE KEY unique_user_comment (user_id)`
   - 鏂板锛氬閿?`FOREIGN KEY (user_id) REFERENCES users(id)`
 
-### 鍒濆鏁版嵁
-- 棰勭疆绠＄悊鍛橈細username=`nasily`, password=`2580`, role=`admin`
+### 鍒濆鏁版
+- 棰勭疆绠＄悊鍛橈細username=`nasily`, role=`admin`
 
 ---
 

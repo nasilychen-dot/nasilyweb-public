@@ -16,10 +16,10 @@ cp .env.example .env
 
 `.env` 鍏抽敭椤癸細
 
-- `RDS_HOST=rm-cn-8h74pczsl0001wfo.rwlb.rds.aliyuncs.com`
+- `RDS_HOST=your-db-host`
 - `RDS_PORT=3306`
-- `RDS_USER=nasily`
-- `RDS_PASSWORD=浣犵殑鐪熷疄瀵嗙爜`
+- `RDS_USER=your-db-user`
+- `RDS_PASSWORD=your-db-password`
 - `RDS_DATABASE=neuro_site`
 - `PORT=3000`
 
