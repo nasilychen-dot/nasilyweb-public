@@ -1,11 +1,11 @@
-"use strict";
+﻿"use strict";
 
 const path = require("path");
 
 module.exports = {
   apps: [
     {
-      name: "nasily-web",
+      name: "example-web",
       cwd: path.resolve(__dirname, ".."),
       script: "server/server.js",
       instances: 1,
@@ -24,3 +24,4 @@ module.exports = {
     }
   ]
 };
+

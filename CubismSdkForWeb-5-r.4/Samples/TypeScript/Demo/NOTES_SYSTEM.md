@@ -36,8 +36,8 @@
 
 #### 3. 绠＄悊鍛?
 - **棰勭疆璐﹀彿**
-  - 鐢ㄦ埛鍚嶏細`nasily`
-  - 瀵嗙爜锛歚2580`
+  - 鐢ㄦ埛鍚嶏細`[username]`
+  - 瀵嗙爜锛歚[password]`
 - **鍙墽琛屾搷浣?*
   - 鏅€氱敤鎴风殑鎵€鏈夋搷浣?
   - **棰濆鏉冮檺**锛氬彲鍒犻櫎浠栦汉鐨勭暀瑷€锛堢敤浜庡鏍镐笉褰撹█璁猴級
@@ -161,7 +161,7 @@ CREATE TABLE comment_likes (
     {
       "id": "1",
       "userId": 1,
-      "username": "nasily",
+      "username": "[author]",
       "name": "灏廚asily",
       "text": "娆㈣繋鏉ヨ锛?,
       "likes": 5,
@@ -177,7 +177,7 @@ CREATE TABLE comment_likes (
   ```json
   {
     "userId": 1,
-    "username": "nasily",
+    "username": "[author]",
     "name": "灏廚asily",
     "text": "浠婂ぉ澶╂皵鐪熷ソ锛?,
     "role": "user"
@@ -188,7 +188,7 @@ CREATE TABLE comment_likes (
   {
     "id": "123",
     "userId": 1,
-    "username": "nasily",
+    "username": "[author]",
     "name": "灏廚asily",
     "text": "浠婂ぉ澶╂皵鐪熷ソ锛?,
     "likes": 0,
@@ -359,7 +359,7 @@ RDS_PASSWORD=your-db-password
 RDS_DATABASE=neuro_site
 PORT=5000
 HOST=0.0.0.0
-ALLOWED_ORIGIN=http://localhost:5000,http://8.136.31.7:5000
+ALLOWED_ORIGIN=http://localhost:5000,http://example.com:5000
 ```
 
 ---
@@ -368,7 +368,7 @@ ALLOWED_ORIGIN=http://localhost:5000,http://8.136.31.7:5000
 
 ### 绗竴娆￠儴缃?
 ```bash
-cd /root/nasily_web/CubismSdkForWeb-5-r.4/Samples/TypeScript/Demo
+cd /root/[your-repo]/CubismSdkForWeb-5-r.4/Samples/TypeScript/Demo
 npm install
 npm run build:prod
 npm run start:ecs
@@ -433,4 +433,5 @@ A: 褰撳墠鐗堟湰涓棤鍐呯疆绂佺敤鍔熻兘锛屽彲鎵嬪姩浠?M
 
 鏈€鍚庢洿鏂帮細2026-03-23
 绯荤粺鐗堟湰锛?.0.0
+
 

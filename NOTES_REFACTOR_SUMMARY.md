@@ -21,7 +21,7 @@
 **鏂板**锛?
 - `users` 琛ㄥ垱寤猴紙username, password_hash, role锛?
 - `comment_likes` 琛ㄥ垱寤猴紙鐐硅禐璁板綍璺熻釜锛?
-- 棰勭疆绠＄悊鍛樿处鍙凤紙nasily/2580锛?
+- 棰勭疆绠＄悊鍛樿处鍙凤紙[placeholder]锛?
 - 瀵嗙爜鍔犲瘑鍑芥暟锛圫HA256锛?
 - 鐢ㄦ埛鍚嶅拰瀵嗙爜楠岃瘉鍑芥暟
 
@@ -129,10 +129,10 @@ npm run start:ecs  # 鎴?node server/server.js
 ### ECS 閮ㄧ讲
 ```bash
 # SSH 鍒?ECS
-ssh root@8.136.31.7
+ssh root@[your-server-ip]
 
 # 杩涘叆椤圭洰鐩綍
-cd /root/nasily_web/CubismSdkForWeb-5-r.4/Samples/TypeScript/Demo
+cd /root/[your-repo]/CubismSdkForWeb-5-r.4/Samples/TypeScript/Demo
 
 # 鎷夊彇鏈€鏂颁唬鐮?
 git pull origin main
@@ -167,7 +167,7 @@ pm2 startup systemd -u root --hp /root
   - 鏂板锛氬閿?`FOREIGN KEY (user_id) REFERENCES users(id)`
 
 ### 鍒濆鏁版
-- 棰勭疆绠＄悊鍛橈細username=`nasily`, role=`admin`
+- 棰勭疆绠＄悊鍛：username=`[username]`, role=`admin`
 
 ---
 

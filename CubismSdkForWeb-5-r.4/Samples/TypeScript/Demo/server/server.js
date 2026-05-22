@@ -36,8 +36,8 @@ const PORT = Number(process.env.PORT || 3000);
 const HOST = process.env.HOST || "0.0.0.0";
 const ALLOWED_ORIGIN = process.env.ALLOWED_ORIGIN || "*";
 const USE_HTTPS = /^(1|true|yes)$/i.test(String(process.env.HTTPS || process.env.USE_HTTPS || "false"));
-const DEFAULT_HTTPS_KEY_PATH = path.join(appRoot, "cert", "www.nasily.cn.key");
-const DEFAULT_HTTPS_CERT_PATH = path.join(appRoot, "cert", "www.nasily.cn.pem");
+const DEFAULT_HTTPS_KEY_PATH = path.join(appRoot, "cert", "example.com.key");
+const DEFAULT_HTTPS_CERT_PATH = path.join(appRoot, "cert", "example.com.pem");
 const HTTPS_KEY_PATH = resolveServerPath(
   String(process.env.HTTPS_KEY_PATH || process.env.SSL_KEY_PATH || DEFAULT_HTTPS_KEY_PATH).trim()
 );
@@ -314,8 +314,8 @@ async function initDatabase() {
   `);
 
   // Insert default admin user if not exists
-  const adminUsername = 'nasily';
-  const adminPassword = '2580';
+  const adminUsername = process.env.ADMIN_USERNAME || '[admin-username]';
+  const adminPassword = process.env.ADMIN_PASSWORD || '[password-placeholder]';
   const [existingAdmin] = await pool.query('SELECT id FROM users WHERE username = ?', [adminUsername]);
   if (existingAdmin.length === 0) {
     const adminHash = hashPassword(adminPassword);
@@ -323,7 +323,7 @@ async function initDatabase() {
       'INSERT INTO users (username, password_hash, role) VALUES (?, ?, ?)',
       [adminUsername, adminHash, 'admin']
     );
-    console.log('默认管理员账户已创建（账号: nasily, 密码: 2580）');
+    console.log('默认管理员账户已创建（请使用你的管理员用户名和密码）');
   }
 
   dbReady = true;
@@ -1387,7 +1387,7 @@ function createHttpRedirectServer() {
   }
 
   return http.createServer((req, res) => {
-    const hostHeader = req.headers.host || "www.nasily.cn";
+    const hostHeader = req.headers.host || "www.example.com";
     const host = hostHeader.replace(/:\d+$/, "");
     const url = `https://${host}${req.url}`;
     res.writeHead(301, {

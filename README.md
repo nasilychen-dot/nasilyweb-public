@@ -4,7 +4,7 @@
 
 ### 1锔忊儯 鍚姩鍚庣鏈嶅姟
 ```powershell
-cd "c:\Users\m1821\Desktop\myweb\CubismSdkForWeb-5-r.4\Samples\TypeScript\Demo"
+cd "[your-local-path]/CubismSdkForWeb-5-r.4/Samples/TypeScript/Demo"
 npm run start:ecs
 ```
 鉁?鏈嶅姟灏嗗湪 http://localhost:5000 鍚姩
@@ -31,7 +31,7 @@ npm run start:ecs
 
 #### 鍦烘櫙C锛氫綔涓虹鐞嗗憳
 1. 鐐瑰嚮"璐︽埛鐧诲綍"鏍囩
-2. 杈撳叆 `nasily` 鍜?`2580`
+2. 杈撳叆 `[username]` 鍜?`[password]`
 3. 鐐瑰嚮"绠＄悊鍛樼櫥褰?
 4. 鉁?浠ョ鐞嗗憳韬唤鐧诲綍锛屽彲鍒犻櫎浠栦汉鐣欒█
 
@@ -55,12 +55,12 @@ npm run start:ecs
 
 ### 1锔忊儯 SSH 杩炴帴鍒?ECS
 ```bash
-ssh root@8.136.31.7
+ssh root@[your-server-ip]
 ```
 
 ### 2锔忊儯 杩涘叆椤圭洰鐩綍
 ```bash
-cd /root/nasily_web/CubismSdkForWeb-5-r.4/Samples/TypeScript/Demo
+cd /root/[your-repo]/CubismSdkForWeb-5-r.4/Samples/TypeScript/Demo
 ```
 
 ### 3锔忊儯 鎷夊彇鏈€鏂颁唬鐮?
@@ -138,8 +138,8 @@ git push origin main      # 鎺ㄩ€?
 ## 娴嬭瘯璐﹀彿
 
 ### 绠＄悊鍛?
-- 鐢ㄦ埛鍚嶏細`nasily`
-- 瀵嗙爜锛歚2580`
+- 鐢ㄦ埛鍚嶏細`[username]`
+- 瀵嗙爜锛歚[password]`
 
 ### 娴嬭瘯鐢ㄦ埛锛堣嚜鍒涘缓锛?
 - 鐢ㄦ埛鍚嶏細`testuser`
@@ -155,7 +155,7 @@ git push origin main      # 鎺ㄩ€?
 ```
 **鎺掓煡**锛?
 - 妫€鏌?`.env` 鏂囦欢涓殑鏁版嵁搴撻厤缃?
-- 纭 RDS 鐧藉悕鍗曚腑鍖呭惈 ECS IP锛坄8.136.31.7`锛?
+- Confirm that the RDS host is not hardcoded to a specific IP address; use a hostname or placeholder such as `your-db-host`
 - 鍦?ECS 涓婅繍琛岋細`mysql -h<RDS_HOST> -u<USER> -p<PASS> <DB>`
 
 ### 闂2锛氳闂?notes.html 鍑虹幇 404
@@ -215,18 +215,18 @@ git push origin main      # 鎺ㄩ€?
 
 ### 鏌ョ湅瀹炴椂鏃ュ織锛圥M2锛?
 ```bash
-pm2 logs nasily-web --lines 50
+pm2 logs [app-name] --lines 50
 ```
 
 ### 鏌ョ湅鏁版嵁搴撲腑鐨勬暟鎹?
 ```bash
 # SSH 鍒?ECS
-ssh root@8.136.31.7
+ssh root@[your-server-ip]
 
 # 杩炴帴 MySQL
 mysql -h<RDS_HOST> -u<USER> -p
 
-# 鏌ヨ鐢ㄦ埛琛?
+# 鏌ョ湅鏁版嶁璁板綍
 SELECT id, username, role FROM users;
 
 # 鏌ヨ鐣欒█

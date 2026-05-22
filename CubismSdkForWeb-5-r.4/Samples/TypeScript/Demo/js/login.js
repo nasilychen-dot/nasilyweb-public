@@ -292,7 +292,7 @@
     }
   });
 
-  // 管理员登录（用nasily/2580）
+  // 管理员登录（请使用你的管理员账户）
   document.getElementById('btn-login-submit').addEventListener('click', async () => {
     const username = document.getElementById('login-username').value.trim();
     const password = document.getElementById('login-password').value.trim();

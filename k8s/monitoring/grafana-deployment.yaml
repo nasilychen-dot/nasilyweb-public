@@ -1,4 +1,4 @@
-apiVersion: apps/v1
+﻿apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: grafana
@@ -19,10 +19,8 @@ spec:
         ports:
           - containerPort: 3000
         env:
-          - name: GF_SECURITY_ADMIN_USER
-            value: nasily
-          - name: GF_SECURITY_ADMIN_PASSWORD
-            value: "123456"
+          - name: GF_SECURITY_ADMIN_USER\n            value: [admin-user]
+          - name: GF_SECURITY_ADMIN_PASSWORD\n            value: "[admin-password]"
           - name: GF_INSTALL_PLUGINS
             value: grafana-piechart-panel
           - name: GF_AUTH_ANONYMOUS_ENABLED
@@ -30,9 +28,9 @@ spec:
           - name: GF_USERS_ALLOW_SIGN_UP
             value: "false"
           - name: GF_SERVER_ROOT_URL
-            value: https://grafana.nasily.cn
+            value: https://grafana.example.com
           - name: GF_SERVER_DOMAIN
-            value: grafana.nasily.cn
+            value: grafana.example.com
           - name: GF_SERVER_ENFORCE_DOMAIN
             value: "true"
         resources:
@@ -60,3 +58,4 @@ spec:
   ports:
     - port: 3000
       targetPort: 3000
+

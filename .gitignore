@@ -13,3 +13,6 @@ terraform.tfvars
 .env
 **/.env
 CubismSdkForWeb-5-r.4/Samples/TypeScript/Demo/.env
+
+# Visual Studio cache and configuration files
+.vs/

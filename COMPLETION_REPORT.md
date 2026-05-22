@@ -29,7 +29,7 @@ status: 鉁?宸插畬鎴愬苟閮ㄧ讲鍒癎itHub
 | 宸︿晶鐧诲綍妯″潡 | 鉁?| 鏀寔3绉嶇櫥褰曟柟寮?+ 鏍囩椤靛垏鎹?|
 | 鐧诲綍鍔熻兘 | 鉁?| 璐︽埛鐧诲綍銆佽瀹㈢櫥褰曘€佹敞鍐屻€佺櫥鍑?|
 | 娉ㄥ唽鍔熻兘 | 鉁?| 10瀛楄嫳鏂囩敤鎴峰悕 + 4浣嶆暟瀵嗙爜 |
-| 棰勭疆绠＄悊鍛?| 鉁?| nasily/2580 |
+| 棰勭疆绠＄悊鍛?| 鉁?| [placeholder] |
 | 鏁版嵁搴撻泦鎴?| 鉁?| users琛?+ 鍏宠仈 guestbook_comments |
 | 鏉冮檺鎺у埗 | 鉁?| 鐢ㄦ埛/璁垮/绠＄悊鍛樹笁灞傛潈闄?|
 | 鍗曠敤鎴峰崟鐣欒█ | 鉁?| UNIQUE 绾︽潫瀹炵幇 |
@@ -99,7 +99,7 @@ CREATE TABLE users (
 ```
 id | username | role  | created_at
 ---|----------|-------|----------
- 1 | nasily   | admin | 2026-03-23 10:00:00
+ 1 | [admin]  | admin | 2026-03-23 10:00:00
  2 | testuser | user  | 2026-03-23 10:05:00
 ```
 
@@ -174,10 +174,10 @@ POST /api/auth/login
 
 ```
 GET /api/comments?keyword=鎼滅储璇?
-鍝嶅簲锛歔{ "id": "1", "userId": 1, "username": "nasily", ... }]
+鍝嶅簲锛歔{ "id": "1", "userId": 1, "username": "[user]", ... }]
 
 POST /api/comments
-璇锋眰锛歿 "userId": 1, "username": "nasily", "text": "..." }
+璇锋眰锛歿 "userId": 1, "username": "[user]", "text": "..." }
 鍝嶅簲锛歿 "id": "1", "userId": 1, "text": "..." }
 閿欒锛?01 (鏈櫥褰?, 409 (宸叉湁鐣欒█)
 
@@ -304,9 +304,9 @@ CustomEvent: comment-deleted
 
 ### GitHub 浠撳簱
 ```
-Repository: nasilychen-dot/nasily_web
+Repository: [your-repo]
 Branch: main
-Remote: git@github.com:nasilychen-dot/nasily_web.git
+Remote: git@github.com:[your-repo].git
 Latest Commit: 21371c9 (docs: 娣诲姞蹇€熷紑濮嬫寚鍗?
 ```
 
@@ -347,8 +347,8 @@ npm run start:ecs
 
 ### ECS 鐢熶骇閮ㄧ讲
 ```bash
-ssh root@8.136.31.7
-cd /root/nasily_web/CubismSdkForWeb-5-r.4/Samples/TypeScript/Demo
+ssh root@[your-server-ip]
+cd /root/[your-repo]/CubismSdkForWeb-5-r.4/Samples/TypeScript/Demo
 git pull origin main
 npm install
 npm run pm2:start
@@ -464,7 +464,7 @@ curl http://127.0.0.1:5000/api/health
 4. 鎻愪氦 Issue 鍒?GitHub
 
 ### 鍙嶉娓犻亾
-- GitHub Issues: nasilychen-dot/nasily_web
+- GitHub Issues: [your-repo]
 - 鐢靛瓙閭欢: [寰呰ˉ鍏匽
 - 澶囧繕褰? [寰呰ˉ鍏匽
 

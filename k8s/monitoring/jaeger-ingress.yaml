@@ -1,4 +1,4 @@
-apiVersion: networking.k8s.io/v1
+﻿apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
   name: jaeger-ingress
@@ -10,10 +10,10 @@ spec:
   ingressClassName: nginx
   tls:
     - hosts:
-        - jaeger.nasily.cn
-      secretName: nasily-tls
+        - jaeger.example.com
+      secretName: [author]-tls
   rules:
-    - host: jaeger.nasily.cn
+    - host: jaeger.example.com
       http:
         paths:
           - path: /
@@ -23,3 +23,4 @@ spec:
                 name: jaeger
                 port:
                   number: 16686
+

@@ -1,4 +1,4 @@
-apiVersion: networking.k8s.io/v1
+﻿apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
   name: myweb-ingress
@@ -10,11 +10,11 @@ spec:
   ingressClassName: nginx
   tls:
   - hosts:
-    - nasily.cn
-    - www.nasily.cn
-    secretName: nasily-tls
+    - example.com
+    - www.example.com
+    secretName: [author]-tls
   rules:
-  - host: nasily.cn
+  - host: example.com
     http:
       paths:
       - path: /
@@ -24,7 +24,7 @@ spec:
             name: frontend
             port:
               number: 80
-  - host: www.nasily.cn
+  - host: www.example.com
     http:
       paths:
       - path: /
@@ -34,3 +34,4 @@ spec:
             name: frontend
             port:
               number: 80
+

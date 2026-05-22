@@ -43,7 +43,7 @@ services:
     volumes:
       - certbot-etc:/etc/letsencrypt
       - certbot-webroot:/var/www/certbot
-    command: certonly --webroot -w /var/www/certbot -d nasily.cn -d www.nasily.cn -d grafana.nasily.cn -d jaeger.nasily.cn --email "${CERTBOT_EMAIL:-your-email@example.com}" --agree-tos --no-eff-email --cert-name nasily.cn --non-interactive
+    command: certonly --webroot -w /var/www/certbot -d example.com -d www.example.com -d grafana.example.com -d jaeger.example.com --email "${CERTBOT_EMAIL:-your-email@example.com}" --agree-tos --no-eff-email --cert-name example.com --non-interactive
 
   redis:
     image: docker.m.daocloud.io/library/redis:alpine

@@ -58,14 +58,14 @@ npm run start:api
 
 鍩熷悕澶囨鍚庡缓璁娇鐢?Nginx 瀵瑰鏆撮湶 80/443锛岃浆鍙戝埌 3000銆?
 
-浣犵殑鍩熷悕锛歚www.nasily.cn`锛堝凡鎻愪緵妯℃澘閰嶇疆鏂囦欢锛歚server/nginx.www.nasily.cn.conf`锛?
+浣犵殑鍩熷悕锛歚www.example.com`锛堝凡鎻愪緵妯℃澘閰嶇疆鏂囦欢锛歚server/nginx.www.example.com.conf`锛?
 
 绀轰緥锛?
 
 ```nginx
 server {
     listen 80;
-    server_name www.nasily.cn;
+    server_name www.example.com;
 
     location / {
         proxy_pass http://127.0.0.1:3000;
@@ -83,4 +83,5 @@ server {
 - `POST /api/comments`
 - `POST /api/comments/:id/like`
 - `DELETE /api/comments/:id`锛堥渶 body: `{ userId }`锛?
+
 
